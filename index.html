@@ -123,6 +123,7 @@ main{padding-block:10px 40px}
    <a href="#uebersicht" data-tab="uebersicht"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Übersicht</a>
    <a href="#vertraege" data-tab="vertraege"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/></svg>Verträge</a>
    <a href="#budget" data-tab="budget"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h16a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M3 7l12-4v4"/><circle cx="16.5" cy="14" r="1.2"/></svg>Budget</a>
+   <a href="#kredite" data-tab="kredite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v11h14V10"/><path d="M10 21v-6h4v6"/></svg>Kredite</a>
    <a href="#zaehler" data-tab="zaehler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16a8 8 0 1116 0"/><path d="M12 16l4-5"/><path d="M6 20h12"/></svg>Zähler</a>
    <a href="#sicherung" data-tab="sicherung"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>Sicherung</a>
   </nav>
@@ -141,6 +142,7 @@ main{padding-block:10px 40px}
   <section id="p-uebersicht" class="page" aria-label="Übersicht"></section>
   <section id="p-vertraege" class="page" aria-label="Verträge" hidden></section>
   <section id="p-budget" class="page" aria-label="Einnahmen und Ausgaben" hidden></section>
+  <section id="p-kredite" class="page" aria-label="Kredite" hidden></section>
   <section id="p-zaehler" class="page" aria-label="Zählerstände" hidden></section>
   <section id="p-sicherung" class="page" aria-label="Sicherung" hidden></section>
  </main>
@@ -278,6 +280,32 @@ legend{font:700 .92rem var(--f-head);padding:0 6px}
 .cols{align-items:start}
 .ph{flex-wrap:wrap;gap:6px 10px}
 .btn.sm{white-space:nowrap}
+.sumbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.sumbar>div{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.sumbar span{display:block;font-size:.76rem;color:var(--mute);font-weight:600}
+.sumbar b{display:block;font:700 1.15rem var(--f-head);font-variant-numeric:tabular-nums;margin-top:2px}
+.sumbar b.neg{color:var(--crit)}
+@media (max-width:480px){.sumbar b{font-size:1rem}.sumbar>div{padding:10px 10px}}
+.sumbar small{display:block;font-size:.74rem;color:var(--mute);margin-top:2px;font-weight:500}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+.tw.tall{max-height:400px;overflow:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:.86rem;font-variant-numeric:tabular-nums}
+.tbl th{position:sticky;top:0;z-index:1;background:var(--surface2);text-align:right;font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);padding:9px 12px;white-space:nowrap}
+.tbl td{padding:8px 12px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl tr.plan td{color:var(--mute)}
+.tbl tr.now td{font-weight:700;background:var(--accent-soft)}
+.lhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.lhead h2{margin:0;font:700 1.25rem var(--f-head)}
+.lbtn{display:flex;gap:6px}
+.loanbody{display:flex;flex-direction:column;gap:16px}
+.loanc{margin-bottom:14px}
+.sprow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sprow input{flex:1 1 120px;min-width:0}
+.scen-in{width:100%}
+@media (min-width:761px) and (max-width:1180px){.nav a{padding:8px 11px;gap:6px}}
+.tools .btn{white-space:nowrap}
+@media (max-width:520px){.c-rate{display:none}.tbl th,.tbl td{padding:8px 5px}.tbl th:first-child,.tbl td:first-child{padding-left:9px}.tbl th:last-child,.tbl td:last-child{padding-right:9px}.tbl{font-size:.78rem}.loanc{padding-inline:14px}.tbl th{font-size:.66rem;letter-spacing:.02em}}
 </style>
 
 <dialog id="vdlg" aria-labelledby="vTitle"><div class="sh"><div class="sh-head"><div class="t"><h2 id="vTitle">Dokument</h2></div><button type="button" class="x" data-act="closev" aria-label="Schließen">×</button></div><div class="sh-body" id="vBody"></div><div class="sh-foot" id="vFoot"></div></div></dialog>
@@ -312,6 +340,9 @@ legend{font:700 .92rem var(--f-head);padding:0 6px}
     </label>
     <label>Bezeichnung<input id="f-name" required placeholder="z. B. Strom"></label>
    </div>
+   <label id="groupRow">Bereich
+    <select id="f-group"><option value="haus">Haus, Versicherungen, Versorger</option><option value="kinder">Kinder</option><option value="auto">Auto</option><option value="variabel">Variable Ausgaben</option><option value="sonstiges">Sonstiges</option></select>
+   </label>
    <div class="fg">
     <label>Betrag in Euro<input id="f-amount" type="number" step="0.01" min="0" required inputmode="decimal"></label>
     <label>Zahlungsrhythmus
@@ -319,6 +350,8 @@ legend{font:700 .92rem var(--f-head);padding:0 6px}
     </label>
     <label>Kategorie<input id="f-cat" list="cats" placeholder="z. B. Energie"><datalist id="cats"></datalist></label>
    </div>
+   <label id="validRow" hidden>Neuer Betrag gilt ab<input id="f-valid" type="date"><span class="hint">Leer lassen heißt heute. Der alte Betrag bleibt im Verlauf erhalten.</span></label>
+   <label id="sinceRow" hidden>Seit wann (optional)<input id="f-since" type="date"><span class="hint">Damit der Rückblick weiß, ab wann es diesen Eintrag gibt.</span></label>
    <fieldset id="contractFields">
     <legend>Vertrag</legend>
     <div class="fgc">
@@ -346,6 +379,25 @@ legend{font:700 .92rem var(--f-head);padding:0 6px}
      <div class="fg">
       <label>Inhaber<input id="f-owner" list="owners" autocomplete="off" placeholder="z. B. Jannik"><datalist id="owners"></datalist></label>
       <label>Abbuchung im Monat<select id="f-pay"><option value="0">automatisch (Vertragsbeginn)</option><option value="1">Januar</option><option value="2">Februar</option><option value="3">März</option><option value="4">April</option><option value="5">Mai</option><option value="6">Juni</option><option value="7">Juli</option><option value="8">August</option><option value="9">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Dezember</option></select></label>
+     </div>
+     <label class="chk"><input id="f-loan" type="checkbox"> Das ist ein Kredit oder Darlehen</label>
+     <div id="loanFields" hidden>
+      <div class="fg">
+       <label>Darlehensbetrag (ursprünglich)<input id="f-lamount" inputmode="decimal" autocomplete="off" placeholder="z. B. 250000"></label>
+       <label>Sollzins in % pro Jahr<input id="f-lrate" inputmode="decimal" autocomplete="off" placeholder="z. B. 3,45"></label>
+      </div>
+      <div class="fg">
+       <label>Restschuld laut Bank<input id="f-lrest" inputmode="decimal" autocomplete="off" placeholder="optional"></label>
+       <label>Stand der Restschuld<input id="f-lrestdate" type="date"></label>
+      </div>
+      <label>Zinsbindung bis<input id="f-lfix" type="date"></label>
+      <div class="fg">
+       <label>Anschlusszins in % (nach der Zinsbindung)<input id="f-lnext" inputmode="decimal" autocomplete="off" placeholder="optional"></label>
+       <label>Geplante Sondertilgung pro Jahr<input id="f-lyear" inputmode="decimal" autocomplete="off" placeholder="optional"></label>
+      </div>
+      <label>Geplante jährliche Sondertilgung im Monat<select id="f-lyearm"><option value="1">Januar</option><option value="2">Februar</option><option value="3">März</option><option value="4">April</option><option value="5">Mai</option><option value="6">Juni</option><option value="7">Juli</option><option value="8">August</option><option value="9">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Dezember</option></select></label>
+      <label>Sondertilgungen (geleistet oder geplant)<textarea id="f-lspec" rows="3" placeholder="Eine Zeile pro Zahlung, zum Beispiel:&#10;am 15.06.2025: 5000"></textarea></label>
+      <p class="hint">Die Rate ist der Betrag oben, pro Monat. Ändert sich die Rate, trage den neuen Betrag oben ein und wähle bei „Neuer Betrag gilt ab“ das Datum. Mit Restschuld und Stand rechnet die App genauer als mit Darlehensbetrag und Vertragsbeginn.</p>
      </div>
      <label>Preisverlauf<textarea id="f-prices" rows="3" placeholder="Eine Zeile pro Preis, zum Beispiel:&#10;ab 01.04.2025: 12,99&#10;ab 01.01.2026: 14,99"></textarea></label>
      <div class="fg">
@@ -438,14 +490,14 @@ document.getElementById("authform").addEventListener("submit",async function(ev)
 (function(){
 "use strict";
 var COL="entries";
-var db=null,dl=true,entries=[],loaded=false,statusMsg="Daten werden geladen …",tab="uebersicht",editingId=null,flt="all";
+var db=null,dl=true,entries=[],loaded=false,statusMsg="Daten werden geladen …",tab="uebersicht",editingId=null,origAmount=null,flt="all";
 var armed=null,armTimer=null,toastTimer=null,fmeta=[],fLoaded=false,viewUrl=null;
 var NF=new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR"});
 var NF0=new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR",maximumFractionDigits:0});
 var IV={1:"monatlich",3:"vierteljährlich",6:"halbjährlich",12:"jährlich"};
 var IU={1:"Monat",3:"Quartal",6:"Halbjahr",12:"Jahr"};
 var DEFCATS=["Wohnen","Energie","Versicherung","Kommunikation","Mobilität","Abos","Essen","Freizeit","Gehalt","Sonstiges"];
-var TABS=["uebersicht","vertraege","budget","zaehler","sicherung"];
+var TABS=["uebersicht","vertraege","budget","kredite","zaehler","sicherung"];
 
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -530,11 +582,11 @@ function renderOverview(){
   h+=dls.length?dls.slice(0,6).map(function(x){return'<button type="button" class="dl" data-act="open" data-id="'+esc(x.e.id)+'">'+av(x.e,true)+'<span class="m"><b>'+esc(x.e.name)+'</b><span>'+esc(x.e.provider||x.e.cat||"")+'</span></span>'+chipFor(x.t,x.e)+'</button>'}).join(""):'<p class="hint">Trage bei Verträgen Beginn, Laufzeit und Kündigungsfrist ein, dann erscheinen sie hier.</p>';
   h+='</div>';
   var cat={};
-  act().filter(function(e){return e.kind!=="income"}).forEach(function(e){var k=e.cat||"Sonstiges";cat[k]=(cat[k]||0)+mo(e)});
+  act().filter(function(e){return e.kind!=="income"}).forEach(function(e){var k=groupTitle(groupOf(e));cat[k]=(cat[k]||0)+mo(e)});
   var ks=Object.keys(cat).sort(function(a,b){return cat[b]-cat[a]}),mx=ks.length?cat[ks[0]]:1;
-  h+='<div class="panel"><div class="ph"><h2>Ausgaben nach Kategorie</h2><span class="sum">pro Monat</span></div><div class="bars">'
+  h+='<div class="panel"><div class="ph"><h2>Ausgaben nach Bereich</h2><span class="sum">pro Monat</span></div><div class="bars">'
     +(ks.length?ks.map(function(k){return'<div class="b"><div class="l"><span>'+esc(k)+'</span><span class="num">'+eur(cat[k])+'</span></div><div class="t"><i style="width:'+(cat[k]/mx*100)+'%"></i></div></div>'}).join(""):'<p class="hint">Noch keine Ausgaben.</p>')
-    +'</div></div>'+ownerPanel()+payPanel()+meterPanel()+'</div>';
+    +'</div></div>'+loanPanel()+ownerPanel()+payPanel()+meterPanel()+'</div>';
   el.innerHTML=h;
 }
 
@@ -542,12 +594,12 @@ function renderOverview(){
 function sortKey(x){if(x.t.open)return Infinity;return(x.t.auto?x.t.deadline:x.t.end).getTime()}
 function archChip(e){return'<span class="chip mute">Archiviert'+(e.cancelled?' · gekündigt':'')+'</span>'}
 function cardHtml(x){
-  var e=x.e,t=x.t,u=e.archived?null:urg(t),id=esc(e.id);
+  var e=x.e,t=x.t,u=(e.archived||e.loan)?null:urg(t),id=esc(e.id);
   var sub=[e.provider,e.cat].filter(Boolean).join(" · ");
   var bar='';
   if(u){var w=Math.max(4,Math.min(100,Math.round((1-u.d/180)*100)));bar='<div class="ub" aria-hidden="true"><i class="'+u.cls+'" style="width:'+w+'%"></i></div>'}
   else bar='<div class="ub" aria-hidden="true"><i style="width:0"></i></div>';
-  return'<button type="button" class="cc'+(e.archived?' arch':'')+'" data-act="open" data-id="'+id+'"><div class="r1">'+av(e)+'<div class="nm"><b>'+esc(e.name)+'</b><span>'+esc(sub||"–")+'</span></div><div class="pr"><b>'+eur(mo(e))+'</b><span>pro Monat</span></div></div>'+bar+'<div class="r3">'+(e.archived?archChip(e):chipFor(t,e))+'</div></button>';
+  return'<button type="button" class="cc'+(e.archived?' arch':'')+'" data-act="open" data-id="'+id+'"><div class="r1">'+av(e)+'<div class="nm"><b>'+esc(e.name)+'</b><span>'+esc(sub||"–")+'</span></div><div class="pr"><b>'+eur(mo(e))+'</b><span>pro Monat</span></div></div>'+bar+'<div class="r3">'+(e.archived?archChip(e):(e.loan?loanChip(e):chipFor(t,e)))+'</div></button>';
 }
 function renderContracts(){
   var el=$("p-vertraege");
@@ -603,9 +655,9 @@ function openSheet(id){
   var sub=[e.provider,e.cat].filter(Boolean).join(" · ");
   var sid=esc(e.id);
   $("sheetBody").innerHTML='<div class="sh-head">'+av(e)+'<div class="t"><h2 id="shTitle">'+esc(e.name)+'</h2><p>'+esc(sub||"–")+'</p></div><button type="button" class="x" data-act="close" aria-label="Schließen">×</button></div>'
-    +'<div class="sh-body"><div class="price"><b>'+eur(mo(e))+'</b><span>pro Monat</span></div><div>'+(e.archived?archChip(e):chipFor(t,e))+'</div>'
-    +(facts?'<dl class="facts" style="margin:0">'+facts+'</dl>':'')+(e.notes?'<p class="notes">'+esc(e.notes)+'</p>':'')+priceHtml(e)+contactHtml(e)+docsHtml(e)+'</div>'
-    +'<div class="sh-foot"><button type="button" class="btn danger" data-act="del" data-id="'+sid+'" data-sheet="1">Löschen</button>'+(e.kind==="fixed"&&!e.archived?'<button type="button" class="btn" data-act="kdl" data-id="'+sid+'">Kündigung vorbereiten</button>':'')+(e.kind==="fixed"?'<button type="button" class="btn" data-act="archive" data-id="'+sid+'">'+(e.archived?'Wiederherstellen':'Archivieren')+'</button>':'')+'<button type="button" class="btn primary" data-act="edit" data-id="'+sid+'">Bearbeiten</button></div>';
+    +'<div class="sh-body"><div class="price"><b>'+eur(mo(e))+'</b><span>pro Monat</span></div><div>'+(e.archived?archChip(e):(e.loan?loanChip(e):(e.kind==="fixed"?chipFor(t,e):"")))+'</div>'
+    +(facts?'<dl class="facts" style="margin:0">'+facts+'</dl>':'')+(e.notes?'<p class="notes">'+esc(e.notes)+'</p>':'')+loanHtml(e)+priceHtml(e)+yearsHtml(e)+contactHtml(e)+docsHtml(e)+'</div>'
+    +'<div class="sh-foot"><button type="button" class="btn danger" data-act="del" data-id="'+sid+'" data-sheet="1">Löschen</button>'+(e.kind==="fixed"&&!e.archived?'<button type="button" class="btn" data-act="kdl" data-id="'+sid+'">Kündigung vorbereiten</button>':'')+'<button type="button" class="btn" data-act="archive" data-id="'+sid+'">'+(e.archived?'Wiederherstellen':'Archivieren')+'</button>'+'<button type="button" class="btn primary" data-act="edit" data-id="'+sid+'">Bearbeiten</button></div>';
   var d=$("sheet");
   if(!d.open){if(d.showModal)d.showModal();else d.setAttribute("open","")}
 }
@@ -615,17 +667,31 @@ function closeSheet(){var d=$("sheet");if(d.open)d.close()}
 function rowHtml(e){
   var iv=Number(e.interval)||1;
   var sub=[e.cat||"",IV[iv]||""].filter(Boolean).join(" · ")+(iv>1?" ("+eur(e.amount)+")":"");
-  return'<button type="button" class="brow" data-act="'+(e.kind==="fixed"?"open":"edit")+'" data-id="'+esc(e.id)+'">'+av(e,true)+'<span class="m"><b>'+esc(e.name)+'</b><span>'+esc(sub)+'</span></span><span class="a">'+eur(mo(e))+'</span></button>';
+  return'<button type="button" class="brow" data-act="open" data-id="'+esc(e.id)+'">'+av(e,true)+'<span class="m"><b>'+esc(e.name)+'</b><span>'+esc(sub)+'</span></span><span class="a">'+eur(mo(e))+'</span></button>';
 }
 function renderBudget(){
   var el=$("p-budget");
   if(!loaded){el.innerHTML=loadingBox();return}
-  var G=[["income","Einnahmen"],["fixed","Fixkosten"],["variable","Variable Ausgaben"]];
-  el.innerHTML='<div class="cols">'+G.map(function(g){
-    var l=act().filter(function(e){return e.kind===g[0]});
-    return'<div class="panel"><div class="ph"><h2>'+g[1]+'</h2><span class="sum">'+eur(sumKind(g[0]))+' pro Monat</span></div>'
-      +(l.length?l.map(rowHtml).join(""):'<p class="hint">Noch keine Einträge.</p>')
-      +'<div style="margin-top:12px"><button type="button" class="btn sm" data-act="new" data-kind="'+g[0]+'">Hinzufügen</button></div></div>';
+  if(bview==="review"){el.innerHTML=bviewSeg()+reviewHtml();return}
+  var inc=sumKind("income"),fix=sumKind("fixed"),vr=sumKind("variable"),rest=inc-fix-vr;
+  var q=inc>0?Math.max(0,Math.round(rest/inc*100)):0;
+  var bar='<div class="hero"><div class="txt"><div class="k">Übrig pro Monat</div><div class="big'+(rest<0?' neg':'')+'">'+bigMoney(rest)+'</div><p class="sub">von '+eur0(inc)+' Einnahmen · '+eur0(rest*12)+' im Jahr</p>'
+    +'<div class="hs-row"><div class="hs"><div class="l"><span class="dot" style="background:var(--hero-ink)"></span>Einnahmen</div><div class="v">'+eur0(inc)+'</div></div>'
+    +'<div class="hs"><div class="l"><span class="dot" style="background:var(--hero-a)"></span>Fixkosten</div><div class="v">'+eur0(fix)+'</div></div>'
+    +'<div class="hs"><div class="l"><span class="dot" style="background:var(--hero-b)"></span>Variabel</div><div class="v">'+eur0(vr)+'</div></div></div></div>'
+    +ringSvg(inc,fix,vr,rest,q)+'</div>';
+  var gs=GROUPS.filter(function(g){return g.k!=="einnahmen"}).map(function(g){return{t:g.t,v:groupSum(g.k)}}).filter(function(x){return x.v>0}).sort(function(a,b){return b.v-a.v});
+  var gmx=gs.length?gs[0].v:1;
+  var top=act().filter(function(e){return e.kind!=="income"}).sort(function(a,b){return mo(b)-mo(a)}).slice(0,5);
+  bar+='<div class="cols" style="margin:14px 0"><div class="panel"><div class="ph"><h2>Ausgaben nach Bereich</h2><span class="sum">pro Monat</span></div><div class="bars">'
+    +(gs.length?gs.map(function(x){return'<div class="b"><div class="l"><span>'+esc(x.t)+'</span><span class="num">'+eur(x.v)+'</span></div><div class="t"><i style="width:'+(x.v/gmx*100)+'%"></i></div></div>'}).join(""):'<p class="hint">Noch keine Ausgaben.</p>')+'</div></div>'
+    +'<div class="panel"><div class="ph"><h2>Größte Posten</h2><span class="sum">pro Monat</span></div>'+(top.length?top.map(rowHtml).join(""):'<p class="hint">Noch keine Ausgaben.</p>')+'</div></div>';
+  el.innerHTML=bviewSeg()+bar+'<div class="cols">'+GROUPS.map(function(g){
+    var l=act().filter(function(e){return groupOf(e)===g.k}).sort(function(a,b){return mo(b)-mo(a)});
+    var kind=g.k==="einnahmen"?"income":(g.k==="variabel"?"variable":"fixed");
+    return'<div class="panel"><div class="ph"><h2>'+esc(g.t)+'</h2><span class="sum">'+eur(l.reduce(function(a,e){return a+mo(e)},0))+' pro Monat</span></div>'
+      +(l.length?l.map(rowHtml).join(""):'<p class="hint">Noch nichts in diesem Bereich.</p>')
+      +'<div style="margin-top:12px"><button type="button" class="btn sm" data-act="new" data-kind="'+kind+'" data-group="'+g.k+'">Hinzufügen</button></div></div>';
   }).join("")+'</div>';
 }
 
@@ -648,7 +714,7 @@ function renderCats(){
   var set={};DEFCATS.forEach(function(c){set[c]=1});entries.forEach(function(e){if(e.cat)set[e.cat]=1});
   $("cats").innerHTML=Object.keys(set).map(function(c){return'<option value="'+esc(c)+'">'}).join("");
 }
-function renderAll(){renderBanner();renderCats();renderOverview();renderContracts();renderBudget();renderMeters();renderBackup();
+function renderAll(){renderBanner();renderCats();renderOverview();renderContracts();renderBudget();renderLoans();renderMeters();renderBackup();
   var s=$("sheet");if(s.open){var t=s.querySelector("[data-act=edit]");if(t){var id=t.getAttribute("data-id");if(entries.some(function(e){return e.id===id}))openSheet(id);else closeSheet()}}}
 
 /* Reiter */
@@ -664,8 +730,8 @@ function route(){
 
 /* Formular */
 function val(id){return $(id).value.trim()}
-function updateKindUI(){$("contractFields").hidden=($("f-kind").value!=="fixed");$("f-renew").disabled=!$("f-auto").checked}
-function openForm(id,kind){
+function updateKindUI(){$("contractFields").hidden=($("f-kind").value!=="fixed");$("groupRow").hidden=($("f-kind").value==="income");$("sinceRow").hidden=($("f-kind").value==="fixed");$("loanFields").hidden=!$("f-loan").checked;$("f-renew").disabled=!$("f-auto").checked}
+function openForm(id,kind,group){
   closeSheet();
   editingId=id||null;
   var e=id?entries.filter(function(x){return x.id===id})[0]:null;
@@ -687,6 +753,20 @@ function openForm(id,kind){
   $("f-unit").value=e&&e.noticeUnit?e.noticeUnit:"m";
   $("f-notes").value=e?e.notes||"":"";
   $("f-del").hidden=!e;if(e)$("f-del").setAttribute("data-id",id);
+  $("f-group").value=e?(groupOf(e)==="einnahmen"?"haus":groupOf(e)):(group&&group!=="einnahmen"?group:"haus");
+  if(!e&&group==="variabel")$("f-kind").value="variable";
+  $("f-loan").checked=!!(e&&e.loan);
+  $("f-lamount").value=e&&e.loanAmount?String(e.loanAmount).replace(".",","):"";
+  $("f-lrate").value=e&&e.loanRate?String(e.loanRate).replace(".",","):"";
+  $("f-lrest").value=e&&e.loanRest?String(e.loanRest).replace(".",","):"";
+  $("f-lrestdate").value=e?e.loanRestDate||"":"";
+  $("f-lfix").value=e?e.loanFixEnd||"":"";
+  $("f-lnext").value=e&&e.loanNext?String(e.loanNext).replace(".",","):"";
+  $("f-lyear").value=e&&e.loanYearly?String(e.loanYearly).replace(".",","):"";
+  $("f-lyearm").value=String(e&&e.loanYearlyMonth?e.loanYearlyMonth:12);
+  $("f-lspec").value=e?specText(e.loanSpecials):"";
+  $("f-since").value=e&&e.kind!=="fixed"?e.start||"":"";
+  $("f-valid").value="";origAmount=e?Number(e.amount):null;$("validRow").hidden=true;
   $("f-owner").value=e?e.owner||"":"";
   $("f-pay").value=String(e&&e.payMonth?e.payMonth:0);
   $("f-prices").value=e?pricesText(e.prices):"";
@@ -705,8 +785,11 @@ function readForm(){
     o.auto=$("f-auto").checked;o.renew=parseInt($("f-renew").value,10)||0;
     o.notice=parseInt($("f-notice").value,10)||0;o.noticeUnit=$("f-unit").value;
     o.owner=val("f-owner");o.payMonth=parseInt($("f-pay").value,10)||0;o.prices=parsePrices($("f-prices").value);
+    if($("f-loan").checked){o.loan=true;o.loanAmount=dnum($("f-lamount").value)||0;o.loanRate=dnum($("f-lrate").value)||0;o.loanRest=dnum($("f-lrest").value)||0;o.loanRestDate=$("f-lrestdate").value||"";o.loanFixEnd=$("f-lfix").value||"";o.loanNext=dnum($("f-lnext").value)||0;o.loanYearly=dnum($("f-lyear").value)||0;o.loanYearlyMonth=parseInt($("f-lyearm").value,10)||12;o.loanSpecials=parsePrices($("f-lspec").value)}
     var pt=val("f-portal");if(pt&&!/^https?:\/\//i.test(pt))pt="https://"+pt;o.portal=pt;o.contact=$("f-contact").value.trim();
   }
+  if(k!=="fixed"&&$("f-since").value)o.start=$("f-since").value;
+  o.group=k==="income"?"":(k==="variable"?"variabel":$("f-group").value);
   return o;
 }
 function writeErr(err){
@@ -721,7 +804,14 @@ async function save(){
   var now=Date.now();
   d.updatedAt=now;d.createdAt=old&&old.createdAt?old.createdAt:now;
   if(old&&old.example)d.example=true;
-  if(old){["archived","cancelled","firstEnd"].forEach(function(k){if(old[k]!==undefined)d[k]=old[k]});if(d.firstEnd&&(d.start!==old.start||d.term!==old.term))delete d.firstEnd}
+  if(old){["archived","cancelled","firstEnd","endedOn"].forEach(function(k){if(old[k]!==undefined)d[k]=old[k]});if(d.firstEnd&&(d.start!==old.start||d.term!==old.term))delete d.firstEnd}
+  var pr=((d.kind==="fixed"?d.prices:(old&&old.prices))||[]).slice();
+  if(old&&Number(old.amount)!==Number(d.amount)){
+    var vd=$("f-valid").value||iso(today()),vdd=pd(vd);
+    if(!pr.length){var b0=pd(old.start)||pd(d.start)||new Date(old.createdAt||Date.now());b0=new Date(b0.getFullYear(),b0.getMonth(),b0.getDate());if(b0>=vdd)b0=new Date(vdd.getFullYear(),vdd.getMonth(),vdd.getDate()-1);pr.push({from:iso(b0),amount:Number(old.amount)})}
+    pr=pr.filter(function(x){return x.from!==vd});pr.push({from:vd,amount:Number(d.amount)});pr.sort(function(a,b){return a.from<b.from?-1:1});
+  }
+  if(pr.length)d.prices=pr;else delete d.prices;
   var id=editingId||("e"+now.toString(36)+Math.random().toString(36).slice(2,6));
   $("save").disabled=true;
   try{await db.collection(COL).doc(id).set(d);$("dlg").close();toast("Gespeichert.")}
@@ -750,7 +840,7 @@ async function removeExamples(){
 async function toggleArchive(id){
   var e=entries.filter(function(x){return x.id===id})[0];if(!e||!db)return;
   var d=Object.assign({},e);delete d.id;
-  if(d.archived){delete d.archived}else{d.archived=true}
+  if(d.archived){delete d.archived;delete d.endedOn}else{d.archived=true;d.endedOn=iso(endOf(Object.assign({},e,{archived:true,updatedAt:Date.now()})))}
   d.updatedAt=Date.now();
   try{await db.collection(COL).doc(id).set(d);closeSheet();toast(d.archived?"Ins Archiv verschoben.":"Wiederhergestellt.")}
   catch(err){toast(writeErr(err))}
@@ -890,7 +980,7 @@ function priceHtml(e){
     var chip="";if(i>0){var df=x.a-p[i-1].a;chip='<span class="chip '+(df>0?"warn":"ok")+'">'+(df>0?"+":"−")+eur(Math.abs(df))+'</span>'}
     return'<div class="doc"><span class="dn">'+eur(x.a)+'<small>ab '+fmt(x.d)+'</small></span>'+chip+'</div>';
   }).join("");
-  return'<div class="docs"><div class="docs-h"><b>Preisverlauf</b><span class="chip '+(pct>0?"warn":(pct<0?"ok":"mute"))+'">'+(pct>0?"+":"")+pct+' % seit '+fmt(p[0].d)+'</span></div>'+svg+rows+'</div>';
+  return'<div class="docs"><div class="docs-h"><b>'+(e.loan?"Ratenverlauf":(e.kind==="fixed"?"Preisverlauf":"Betragsverlauf"))+'</b><span class="chip '+(pct>0?"warn":(pct<0?"ok":"mute"))+'">'+(pct>0?"+":"")+pct+' % seit '+fmt(p[0].d)+'</span></div>'+svg+rows+'</div>';
 }
 function contactHtml(e){
   var link=(e.portal&&/^https?:\/\//i.test(e.portal))?'<a class="btn sm" href="'+esc(e.portal)+'" target="_blank" rel="noopener noreferrer">Kundenportal öffnen</a>':"";
@@ -959,6 +1049,228 @@ function openKdl(id){
   kRefresh();
   var d=$("kdlg");if(d.showModal)d.showModal();else d.setAttribute("open","");
 }
+/* Bereiche im Budget */
+var GROUPS=[{k:"einnahmen",t:"Einnahmen"},{k:"haus",t:"Haus, Versicherungen, Versorger"},{k:"kinder",t:"Kinder"},{k:"auto",t:"Auto"},{k:"variabel",t:"Variable Ausgaben"},{k:"sonstiges",t:"Sonstiges"}];
+function groupTitle(k){return GROUPS.filter(function(g){return g.k===k})[0].t}
+function groupOf(e){
+  if(e.kind==="income")return"einnahmen";
+  if(e.group&&GROUPS.some(function(g){return g.k===e.group}))return e.group;
+  if(e.kind==="variable")return"variabel";
+  var t=[e.name,e.cat,e.provider].join(" ").toLowerCase();
+  if(/kfz|\bauto\b|pkw|fahrzeug|tank|werkstatt|mobilität|adac/.test(t))return"auto";
+  if(/kind|kita|schule|hort|betreuung|verein|musikschule/.test(t))return"kinder";
+  if(e.loan||/versicherung|strom|gas|wasser|miete|internet|energie|wohnen|kommunikation|mobilfunk/.test(t))return"haus";
+  return"sonstiges";
+}
+function groupSum(k){return act().filter(function(e){return groupOf(e)===k}).reduce(function(a,e){return a+mo(e)},0)}
+
+/* Kredite */
+function mBetween(a,b){var m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();if(b.getDate()<a.getDate())m--;return Math.max(m,0)}
+function simulate(rest,i,R,n){var r=rest,k;for(k=0;k<n&&r>0;k++)r=r*(1+i)-R;return Math.max(r,0)}
+function ymTxt(n){var y=Math.floor(n/12),m=n%12;return(y?y+(y===1?" Jahr":" Jahre"):"")+(y&&m?" ":"")+(m?m+(m===1?" Monat":" Monate"):(y?"":"0 Monate"))}
+function loanChip(e){var c=loanCalc(e);return'<span class="chip">Kredit'+(c&&c.known?' · Restschuld '+eur0(c.rest):'')+'</span>'}
+function loanHtml(e){
+  var c=loanCalc(e);if(!c)return"";
+  if(!c.known)return'<div class="docs"><div class="docs-h"><b>Kredit</b></div><p class="hint">Trage Darlehensbetrag und Vertragsbeginn ein, oder die Restschuld mit Stand. Dann rechne ich Restschuld, Tilgung und Laufzeit aus.</p></div>';
+  var f=fact("Restschuld heute (geschätzt)",eur(c.rest))
+    +fact("Rate pro Monat",eur(c.R))
+    +fact("Zinsanteil der Rate",eur(c.zins))
+    +fact("Tilgungsanteil der Rate",eur(c.tilg))
+    +fact("Sollzins",c.rate?nfv(c.rate,2)+" % pro Jahr":"")
+    +fact("Anfängliche Tilgung",c.anfTilg!==null?"ca. "+nfv(c.anfTilg,2)+" % pro Jahr":"")
+    +fact("Abbezahlt voraussichtlich",c.never?"nie, die Rate deckt die Zinsen nicht":(c.end?MONTHS[c.end.getMonth()]+" "+c.end.getFullYear()+" · in "+ymTxt(c.months):"bereits abbezahlt"))
+    +fact("Zinsen bis dahin",c.end?eur(c.totalInterest):"")
+    +fact("Zinsbindung bis",c.fixEnd?fmt(c.fixEnd):"")
+    +fact("Restschuld am Ende der Zinsbindung",c.fixEnd?eur(c.restFix):"");
+  var bar=c.paid!==null?'<div><div style="height:8px;border-radius:99px;background:var(--surface2);overflow:hidden"><i style="display:block;height:100%;width:'+Math.round(c.paid*100)+'%;background:var(--accent)"></i></div><p class="hint" style="margin:6px 0 0">'+Math.round(c.paid*100)+' % des Darlehens getilgt</p></div>':'';
+  return'<div class="docs"><div class="docs-h"><b>Kredit</b></div>'+bar+'<dl class="facts" style="margin:0">'+f+'</dl><p class="hint">Hochgerechnet mit der aktuellen Rate und dem Zinssatz, Sondertilgungen eingerechnet. Tilgungsplan und Rechner findet ihr im Reiter Kredite. Maßgeblich ist die Mitteilung deiner Bank.</p></div>';
+}
+function loanPanel(){
+  var ls=act().filter(function(e){return e.loan}).map(function(e){return{e:e,c:loanCalc(e)}}).filter(function(x){return x.c&&x.c.known});
+  if(!ls.length)return"";
+  var rest=0,zins=0;ls.forEach(function(x){rest+=x.c.rest;zins+=x.c.zins});
+  return'<div class="panel"><div class="ph"><h2>Kredite</h2><span class="sum">Restschuld '+eur0(rest)+'</span></div>'
+    +ls.map(function(x){return'<button type="button" class="dl" data-act="open" data-id="'+esc(x.e.id)+'">'+av(x.e,true)+'<span class="m"><b>'+esc(x.e.name)+'</b><span>'+(x.c.end?'abbezahlt '+MONTHS[x.c.end.getMonth()]+' '+x.c.end.getFullYear():(x.c.never?'Rate deckt Zinsen nicht':'abbezahlt'))+' · Zinsen '+eur0(x.c.zins)+' pro Monat</span></span><b class="num">'+eur0(x.c.rest)+'</b></button>'}).join("")
+    +'<p class="hint" style="margin-top:8px">Zusammen zahlt ihr im Moment etwa '+eur0(zins)+' Zinsen im Monat.</p></div>';
+}
+/* Verlauf und Rückblick */
+var bview="now",ryear=null,lview={},lscen={};
+function pricePts(e){return(e.prices||[]).filter(function(x){return x&&pd(x.from)&&isFinite(Number(x.amount))}).map(function(x){return{d:pd(x.from),a:Number(x.amount)}}).sort(function(a,b){return a.d-b.d})}
+function amountAt(e,d){var p=pricePts(e);if(!p.length)return Number(e.amount)||0;var a=p[0].a,i;for(i=0;i<p.length;i++){if(p[i].d<=d)a=p[i].a;else break}return a}
+function dayOf(ms){var c=new Date(ms);return new Date(c.getFullYear(),c.getMonth(),c.getDate())}
+function startOf(e){var s0=pd(e.start);if(s0)return s0;var p=pricePts(e);if(p.length)return p[0].d;return e.createdAt?dayOf(e.createdAt):null}
+function endOf(e){
+  if(!e.archived)return null;
+  var u=pd(e.endedOn);if(u)return u;
+  var c=e.updatedAt?dayOf(e.updatedAt):today();
+  if(e.kind==="fixed"){var t=term(e);if(!t.open&&t.end&&t.end<c)return t.end}
+  return c;
+}
+function yearOf(e,y){
+  var st=startOf(e),en=endOf(e),t=today(),sum=0,n=0,m,iv=Number(e.interval)||1;
+  for(m=0;m<12;m++){
+    var a=new Date(y,m,1),b=new Date(y,m+1,0);
+    if(a>t)break;
+    if(st&&st>b)continue;
+    if(en&&en<a)continue;
+    sum+=amountAt(e,new Date(y,m,15))/iv;n++;
+  }
+  return{sum:sum,n:n};
+}
+function reviewYears(){var ty=today().getFullYear(),mn=ty;entries.forEach(function(e){var s0=startOf(e);if(s0&&s0.getFullYear()<mn)mn=s0.getFullYear()});mn=Math.max(mn,ty-30);var o=[],y;for(y=mn;y<=ty;y++)o.push(y);return o}
+function bviewSeg(){return'<div class="seg" role="group" aria-label="Ansicht" style="margin-bottom:14px"><button type="button" class="fc" data-act="bview" data-v="now" aria-pressed="'+(bview==="now")+'">Aktuell</button><button type="button" class="fc" data-act="bview" data-v="review" aria-pressed="'+(bview==="review")+'">Rückblick</button></div>'}
+function yearTotals(y){var i=0,o=0;entries.forEach(function(e){var v=yearOf(e,y).sum;if(e.kind==="income")i+=v;else o+=v});return{i:i,o:o}}
+function reviewHtml(){
+  var yrs=reviewYears(),cy=today().getFullYear(),y=(ryear&&yrs.indexOf(ryear)>=0)?ryear:cy;
+  var chips='<div class="seg" role="group" aria-label="Jahr" style="margin-bottom:14px">'+yrs.slice().reverse().map(function(v){return'<button type="button" class="fc" data-act="ryear" data-v="'+v+'" aria-pressed="'+(v===y)+'">'+v+'</button>'}).join("")+'</div>';
+  var T=yearTotals(y),P=yearTotals(y-1),hasP=(P.i+P.o)>0;
+  function cell(l,v,pv){var no=(l==="Übrig"&&T.i<=0);return'<div><span>'+l+'</span><b'+(l==="Übrig"&&v<0&&!no?' class="neg"':'')+'>'+(no?'–':eur0(v))+'</b>'+(hasP?'<small>Vorjahr '+((l==="Übrig"&&P.i<=0)?'–':eur0(pv))+'</small>':'')+'</div>'}
+  var bar='<div class="sumbar">'+cell("Einnahmen",T.i,P.i)+cell("Ausgaben",T.o,P.o)+cell("Übrig",T.i-T.o,P.i-P.o)+'</div>';
+  var note='<p class="hint" style="margin:-4px 0 14px">'+(y===cy?'Laufendes Jahr, gerechnet bis einschließlich '+MONTHS[today().getMonth()]+'. ':'')+'Jahres- und Quartalszahlungen sind anteilig auf die Monate verteilt. Gerechnet wird ab Vertragsbeginn oder „Seit wann“, sonst ab dem Tag, an dem der Eintrag angelegt wurde.</p>';
+  var cols=GROUPS.map(function(g){
+    var l=entries.filter(function(e){return groupOf(e)===g.k}).map(function(e){return{e:e,c:yearOf(e,y),p:yearOf(e,y-1)}}).filter(function(x){return x.c.n>0}).sort(function(a,b){return b.c.sum-a.c.sum});
+    if(!l.length)return"";
+    var tot=l.reduce(function(a,x){return a+x.c.sum},0);
+    return'<div class="panel"><div class="ph"><h2>'+esc(g.t)+'</h2><span class="sum">'+eur0(tot)+' im Jahr</span></div>'+l.map(function(x){
+      var avg=x.c.sum/x.c.n,pc="";
+      if(x.p.n>0&&x.p.sum>0){var pp=Math.round((avg/(x.p.sum/x.p.n)-1)*100);if(pp!==0)pc=" · "+(pp>0?"+":"")+pp+" % zum Vorjahr"}
+      var sub="Ø "+eur0(avg)+" pro Monat · "+x.c.n+(x.c.n===1?" Monat":" Monate")+(x.e.archived?" · Archiv":"")+pc;
+      return'<button type="button" class="brow" data-act="open" data-id="'+esc(x.e.id)+'">'+av(x.e,true)+'<span class="m"><b>'+esc(x.e.name)+'</b><span>'+esc(sub)+'</span></span><span class="a">'+eur0(x.c.sum)+'</span></button>';
+    }).join("")+'</div>';
+  }).join("");
+  var all='<div class="panel" style="margin-top:14px"><div class="ph"><h2>Alle Jahre</h2></div><div class="tw"><table class="tbl"><thead><tr><th>Jahr</th><th>Einnahmen</th><th>Ausgaben</th><th>Übrig</th></tr></thead><tbody>'
+    +yrs.slice().reverse().map(function(v){var t=yearTotals(v);return'<tr'+(v===y?' class="now"':'')+'><td>'+v+'</td><td>'+eur0(t.i)+'</td><td>'+eur0(t.o)+'</td><td>'+(t.i>0?eur0(t.i-t.o):'–')+'</td></tr>'}).join("")+'</tbody></table></div></div>';
+  return chips+bar+note+'<div class="cols">'+(cols||'<div class="panel empty"><p>Für dieses Jahr gibt es noch keine Einträge.</p></div>')+'</div>'+all;
+}
+function yearsHtml(e){
+  var ys=reviewYears().filter(function(y){return yearOf(e,y).n>0});
+  if(ys.length<2)return"";
+  return'<div class="docs"><div class="docs-h"><b>Pro Jahr</b></div>'+ys.slice().reverse().map(function(y){var c=yearOf(e,y);return'<div class="doc"><span class="dn">'+y+'<small>'+c.n+(c.n===1?' Monat':' Monate')+' · Ø '+eur(c.sum/c.n)+' pro Monat</small></span><b class="num">'+eur(c.sum)+'</b></div>'}).join("")+'</div>';
+}
+
+/* Kredite: Tilgungsplan */
+function specText(p){return(p||[]).map(function(x){var d=pd(x.from);return d?"am "+fmt(d)+": "+String(x.amount).replace(".",","):""}).filter(Boolean).join("\n")}
+function loanSchedule(e,o){
+  o=o||{};
+  var amt=Number(e.loanAmount)||0,rate0=Number(e.loanRate)||0,nxt=Number(e.loanNext)||0,rest,from;
+  if(Number(e.loanRest)>0&&pd(e.loanRestDate)){rest=Number(e.loanRest);from=pd(e.loanRestDate)}
+  else if(amt>0&&pd(e.start)){rest=amt;from=pd(e.start)}
+  else return null;
+  var fe=pd(e.loanFixEnd),t=today(),iv=Number(e.interval)||1,rows=[],r=rest,k=0;
+  var yearly=Number(o.yearly!=null?o.yearly:e.loanYearly)||0,ym=(Number(e.loanYearlyMonth)||12)-1;
+  var sp=(e.loanSpecials||[]).map(function(x){var d=pd(x.from);return d?{m:d.getFullYear()*12+d.getMonth(),a:Number(x.amount)||0}:null}).filter(Boolean);
+  var start=rest;
+  while(r>0.005&&k<600){
+    k++;
+    var d=addM(from,k),rate=(fe&&nxt>0&&d>fe)?nxt:rate0,i=rate/1200,R=amountAt(e,d)/iv,z=r*i,pay=Math.min(R,r+z),dm=d.getFullYear()*12+d.getMonth(),s=0;
+    sp.forEach(function(x){if(x.m===dm)s+=x.a});
+    if(d>t&&yearly>0&&d.getMonth()===ym)s+=yearly;
+    s=Math.max(0,Math.min(s,r+z-pay));
+    r=Math.max(r+z-pay-s,0);
+    rows.push({k:k,d:d,rate:rate,pay:pay,zins:z,tilg:pay-z,sonder:s,rest:r,plan:d>t});
+  }
+  var never=r>0.005;
+  if(never){var f=0;rows=rows.filter(function(x){if(!x.plan)return true;f++;return f<=12})}
+  return{rows:rows,start:start,from:from,never:never};
+}
+function loanCalc(e,o){
+  if(!e.loan)return null;
+  var R=mo(e),rate=Number(e.loanRate)||0,out={R:R,rate:rate,known:false};
+  var sc=loanSchedule(e,o);if(!sc)return out;
+  var past=[],fut=[];sc.rows.forEach(function(x){(x.plan?fut:past).push(x)});
+  var rest=past.length?past[past.length-1].rest:sc.start,amt=Number(e.loanAmount)||0,nx=fut[0];
+  out.known=true;out.rest=rest;out.never=sc.never;out.sc=sc;
+  out.zins=nx?nx.zins:0;out.tilg=nx?nx.tilg:0;
+  out.months=sc.never?0:fut.length;
+  out.end=(!sc.never&&fut.length)?fut[fut.length-1].d:null;
+  out.totalInterest=fut.reduce(function(a,x){return a+x.zins},0);
+  out.sondPast=past.reduce(function(a,x){return a+x.sonder},0);
+  out.paid=amt>0?Math.min(1,Math.max(0,1-rest/amt)):null;
+  var fe=pd(e.loanFixEnd);
+  if(fe&&fe>today()){out.fixEnd=fe;var rf=rest;fut.forEach(function(x){if(x.d<=fe)rf=x.rest});out.restFix=rf}
+  var at=amt>0?(12*R/amt-rate/100)*100:null;out.anfTilg=(at!==null&&at>0&&at<30)?at:null;
+  return out;
+}
+function monTxt(d){return MONTHS[d.getMonth()]+" "+d.getFullYear()}
+function scenHtml(e,x){
+  var c=loanCalc(e);
+  if(!(x>0))return'<p class="hint">Gib einen Betrag ein. Dann seht ihr, wie viele Zinsen ihr spart und wie viel früher ihr fertig seid.</p>';
+  var c2=loanCalc(e,{yearly:(Number(e.loanYearly)||0)+x});
+  if(!c||!c2||!c.known)return"";
+  if(c.never&&!c2.never)return'<p class="notes">Mit '+eur0(x)+' mehr pro Jahr wäre der Kredit abbezahlt bis '+esc(monTxt(c2.end))+'.</p>';
+  if(c.never||!c.end||!c2.end)return'<p class="hint">Dafür reicht die Rate nicht aus, um eine Laufzeit zu berechnen.</p>';
+  var dm=c.months-c2.months,di=c.totalInterest-c2.totalInterest,paid=Math.max(0,Math.round(c2.months/12*10)/10);
+  return'<dl class="facts" style="margin:0">'+fact("Fertig im",monTxt(c2.end)+" statt "+monTxt(c.end))+fact("Früher fertig",ymTxt(dm))+fact("Zinsersparnis",eur(di))+fact("Zusätzlich gezahlt",eur(x*Math.ceil(c2.months/12)))+'</dl><p class="hint">Der Rechner nimmt die Sondertilgung jedes Jahr im '+MONTHS[(Number(e.loanYearlyMonth)||12)-1]+' an, beginnend mit dem nächsten.</p>';
+}
+function planHtml(e,c){
+  var rows=c.sc.rows,v=lview[e.id]||"year",ty=today().getFullYear();
+  var seg='<div class="seg" role="group" aria-label="Darstellung" style="margin:0 0 10px"><button type="button" class="fc" data-act="lview" data-id="'+esc(e.id)+'" data-v="year" aria-pressed="'+(v==="year")+'">Pro Jahr</button><button type="button" class="fc" data-act="lview" data-id="'+esc(e.id)+'" data-v="month" aria-pressed="'+(v==="month")+'">Pro Monat</button></div>';
+  var tb;
+  if(v==="month"){
+    tb='<div class="tw tall"><table class="tbl"><thead><tr><th>Monat</th><th class="c-rate">Rate</th><th>Zinsen</th><th>Tilgung</th><th>Sonder</th><th>Restschuld</th></tr></thead><tbody>'+rows.map(function(x){return'<tr class="'+(x.plan?'plan':'')+'"><td>'+MSHORT[x.d.getMonth()]+' '+x.d.getFullYear()+'</td><td class="c-rate">'+eur(x.pay)+'</td><td>'+eur(x.zins)+'</td><td>'+eur(x.tilg)+'</td><td>'+(x.sonder>0?eur(x.sonder):'–')+'</td><td>'+eur(x.rest)+'</td></tr>'}).join("")+'</tbody></table></div>';
+  }else{
+    var by={},order=[];
+    rows.forEach(function(x){var y=x.d.getFullYear();if(!by[y]){by[y]={y:y,pay:0,z:0,t:0,s:0,rest:0,plan:0,n:0};order.push(y)}var b=by[y];b.pay+=x.pay;b.z+=x.zins;b.t+=x.tilg;b.s+=x.sonder;b.rest=x.rest;b.n++;if(x.plan)b.plan++});
+    tb='<div class="tw tall"><table class="tbl"><thead><tr><th>Jahr</th><th class="c-rate">Raten</th><th>Zinsen</th><th>Tilgung</th><th>Sonder</th><th>Restschuld</th></tr></thead><tbody>'+order.map(function(y){var b=by[y];return'<tr class="'+(b.y===ty?'now':(b.plan===b.n?'plan':''))+'"><td>'+b.y+(b.plan&&b.plan<b.n?' *':'')+'</td><td class="c-rate">'+eur0(b.pay)+'</td><td>'+eur0(b.z)+'</td><td>'+eur0(b.t)+'</td><td>'+(b.s>0?eur0(b.s):'–')+'</td><td>'+eur0(b.rest)+'</td></tr>'}).join("")+'</tbody></table></div><p class="hint" style="margin-top:6px">Graue Zeilen sind Prognose. * Das Jahr besteht teils aus bereits gezahlten Raten, teils aus Prognose. Die Restschuld gilt zum Jahresende.</p>';
+  }
+  return'<div class="docs"><div class="docs-h"><b>Tilgungsplan</b></div>'+seg+tb+'</div>';
+}
+function specialsHtml(e){
+  var l=(e.loanSpecials||[]),id=esc(e.id);
+  var rows=l.map(function(x,i){var d=pd(x.from);return d?'<div class="doc"><span class="dn">'+eur(x.amount)+'<small>am '+fmt(d)+(d>today()?' · geplant':'')+'</small></span><button type="button" class="mini danger" data-act="spdel" data-id="'+id+'" data-i="'+i+'" aria-label="Sondertilgung löschen">Löschen</button></div>':""}).join("");
+  var yp=Number(e.loanYearly)>0?'<p class="hint">Geplant: jedes Jahr '+eur0(e.loanYearly)+' im '+MONTHS[(Number(e.loanYearlyMonth)||12)-1]+'.</p>':'';
+  return'<div class="docs"><div class="docs-h"><b>Sondertilgungen</b></div>'+(rows||'<p class="hint">Noch keine eingetragen.</p>')+yp
+    +'<div class="sprow"><input type="date" class="sp-d" data-id="'+id+'" aria-label="Datum"><input class="sp-a" data-id="'+id+'" inputmode="decimal" autocomplete="off" placeholder="Betrag" aria-label="Betrag in Euro"><button type="button" class="btn sm" data-act="spadd" data-id="'+id+'">Eintragen</button></div></div>';
+}
+function loanCard(e){
+  var c=loanCalc(e),id=esc(e.id);
+  var h='<div class="panel loanc"><div class="ph"><h2>'+esc(e.name)+'</h2><span class="lbtn"><button type="button" class="btn sm" data-act="open" data-id="'+id+'">Details</button><button type="button" class="btn sm" data-act="edit" data-id="'+id+'">Bearbeiten</button></span></div>';
+  if(!c.known)return h+'<p class="hint">Trage unter „Bearbeiten“ den Darlehensbetrag und den Vertragsbeginn ein, oder die Restschuld mit Stand. Dann erscheinen hier Tilgungsplan und Rechner.</p></div>';
+  var f=fact("Restschuld heute (geschätzt)",eur(c.rest))
+    +fact("Rate pro Monat",eur(c.R))
+    +fact("Davon Zinsen",eur(c.zins))
+    +fact("Davon Tilgung",eur(c.tilg))
+    +fact("Sollzins",c.rate?nfv(c.rate,2)+" % pro Jahr":"")
+    +fact("Anfängliche Tilgung",c.anfTilg!==null?"ca. "+nfv(c.anfTilg,2)+" % pro Jahr":"")
+    +fact("Abbezahlt voraussichtlich",c.never?"nie, die Rate deckt die Zinsen nicht":(c.end?monTxt(c.end)+" · in "+ymTxt(c.months):"bereits abbezahlt"))
+    +fact("Zinsen bis dahin",c.end?eur(c.totalInterest):"")
+    +fact("Zinsbindung bis",c.fixEnd?fmt(c.fixEnd):"")
+    +fact("Restschuld nach Zinsbindung",c.fixEnd?eur(c.restFix):"")
+    +fact("Sondertilgungen bisher",c.sondPast>0?eur(c.sondPast):"");
+  var bar=c.paid!==null?'<div><div style="height:8px;border-radius:99px;background:var(--surface2);overflow:hidden"><i style="display:block;height:100%;width:'+Math.round(c.paid*100)+'%;background:var(--accent)"></i></div><p class="hint" style="margin:6px 0 0">'+Math.round(c.paid*100)+' % des Darlehens getilgt</p></div>':'';
+  var scen='<div class="docs"><div class="docs-h"><b>Was bringt eine Sondertilgung?</b></div><label>Zusätzlich pro Jahr in Euro<input class="scen-in" data-id="'+id+'" inputmode="decimal" autocomplete="off" placeholder="z. B. 5000" value="'+esc(lscen[e.id]||"")+'"></label><div id="scen-'+id+'">'+scenHtml(e,dnum(lscen[e.id]||""))+'</div></div>';
+  return h+'<div class="loanbody">'+bar+'<dl class="facts" style="margin:0">'+f+'</dl>'+planHtml(e,c)+specialsHtml(e)+scen+priceHtml(e)
+    +'<p class="hint">Hochgerechnet mit dem Zinssatz und den Raten, die hier eingetragen sind. Zinsänderungen und Rateänderungen kennt die App nur, wenn ihr sie einpflegt. Maßgeblich ist die Mitteilung der Bank.</p></div></div>';
+}
+function renderLoans(){
+  var el=$("p-kredite");
+  if(!loaded){el.innerHTML=loadingBox();return}
+  var ls=entries.filter(function(e){return e.loan&&!e.archived});
+  var head='<div class="lhead"><h2>Kredite und Immobilienfinanzierung</h2><button type="button" class="btn primary sm" data-act="new" data-kind="fixed" data-group="haus" data-loan="1">Kredit hinzufügen</button></div>';
+  if(!ls.length){el.innerHTML=head+'<div class="panel empty"><p>Noch kein Kredit eingetragen. Lege eine Baufinanzierung oder ein Darlehen an. Dann seht ihr hier Restschuld, Tilgungsplan und was Sondertilgungen bringen.</p></div>';return}
+  var cs=ls.map(loanCalc).filter(function(c){return c&&c.known});
+  var sum=cs.length>1?'<div class="sumbar"><div><span>Restschuld gesamt</span><b>'+eur0(cs.reduce(function(a,c){return a+c.rest},0))+'</b></div><div><span>Raten pro Monat</span><b>'+eur0(cs.reduce(function(a,c){return a+c.R},0))+'</b></div><div><span>Zinsen pro Monat</span><b>'+eur0(cs.reduce(function(a,c){return a+c.zins},0))+'</b></div></div>':'';
+  el.innerHTML=head+sum+ls.map(loanCard).join("");
+}
+function saveEntryPatch(id,fn){
+  var e=entries.filter(function(x){return x.id===id})[0];if(!e||!db)return Promise.resolve();
+  var d=Object.assign({},e);delete d.id;fn(d);d.updatedAt=Date.now();
+  return db.collection(COL).doc(id).set(d).then(function(){toast("Gespeichert.")},function(err){toast(writeErr(err))});
+}
+function addSpecial(id){
+  var q=function(c){return document.querySelector(c+'[data-id="'+CSS.escape(id)+'"]')};
+  var dd=q(".sp-d"),aa=q(".sp-a"),d=pd(dd&&dd.value),a=dnum(aa?aa.value:"");
+  if(!d||!(a>0)){toast("Bitte Datum und Betrag angeben.");return}
+  saveEntryPatch(id,function(x){var l=(x.loanSpecials||[]).filter(function(s){return s.from!==iso(d)});l.push({from:iso(d),amount:a});l.sort(function(p,q2){return p.from<q2.from?-1:1});x.loanSpecials=l});
+}
+function delSpecial(id,i){saveEntryPatch(id,function(x){var l=(x.loanSpecials||[]).slice();l.splice(i,1);x.loanSpecials=l})}
+document.addEventListener("input",function(ev){
+  var t=ev.target;
+  if(t&&t.classList&&t.classList.contains("scen-in")){
+    var id=t.getAttribute("data-id"),e=entries.filter(function(x){return x.id===id})[0],box=$("scen-"+id);
+    lscen[id]=t.value;if(e&&box)box.innerHTML=scenHtml(e,dnum(t.value));
+  }
+});
 function resetArm(){
   clearTimeout(armTimer);
   if(armed&&armed.isConnected)armed.textContent=armed.getAttribute("data-label")||"Löschen";
@@ -1203,9 +1515,14 @@ document.addEventListener("click",function(ev){
   if(ev.target.tagName==="DIALOG"){ev.target.close();return}
   if(!t)return;
   var act=t.getAttribute("data-act"),id=t.getAttribute("data-id");
-  if(act==="new"){openForm(null,t.getAttribute("data-kind"))}
+  if(act==="new"){openForm(null,t.getAttribute("data-kind"),t.getAttribute("data-group"));if(t.getAttribute("data-loan")){$("f-kind").value="fixed";$("f-loan").checked=true;updateKindUI()}}
   else if(act==="edit"){openForm(id)}
   else if(act==="open"){openSheet(id)}
+  else if(act==="bview"){bview=t.getAttribute("data-v");renderBudget()}
+  else if(act==="ryear"){ryear=parseInt(t.getAttribute("data-v"),10);renderBudget()}
+  else if(act==="lview"){lview[id]=t.getAttribute("data-v");renderLoans()}
+  else if(act==="spadd"){addSpecial(id)}
+  else if(act==="spdel"){delSpecial(id,parseInt(t.getAttribute("data-i"),10))}
   else if(act==="close"){closeSheet()}
   else if(act==="archive"){toggleArchive(id)}
   else if(act==="qread"){openQuick()}
@@ -1250,7 +1567,10 @@ document.addEventListener("click",function(ev){
 });
 document.addEventListener("input",function(ev){if(ev.target&&ev.target.id==="q")renderContracts()});
 document.addEventListener("change",function(ev){if(ev.target&&ev.target.id==="imp-file"){importJson(ev.target.files[0]);ev.target.value=""}});
-$("f-kind").addEventListener("change",updateKindUI);
+$("f-kind").addEventListener("change",function(){var k=$("f-kind").value;if(k==="variable")$("f-group").value="variabel";else if($("f-group").value==="variabel")$("f-group").value="haus";updateKindUI()});
+$("f-group").addEventListener("change",function(){if($("f-group").value==="variabel")$("f-kind").value="variable";else if($("f-kind").value==="variable")$("f-kind").value="fixed";updateKindUI()});
+$("f-loan").addEventListener("change",updateKindUI);
+$("f-amount").addEventListener("input",function(){$("validRow").hidden=!(editingId&&origAmount!==null&&Number($("f-amount").value)!==origAmount)});
 $("qform").addEventListener("submit",function(ev){ev.preventDefault();saveQuick()});
 ["k-name","k-addr","k-date"].forEach(function(i){$(i).addEventListener("input",function(){
   if(i!=="k-date"){try{localStorage.setItem("piros-sender",JSON.stringify({name:$("k-name").value,addr:$("k-addr").value}))}catch(e){}}
