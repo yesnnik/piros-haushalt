@@ -29,6 +29,23 @@ h1,h2,h3{font-family:var(--f-head);margin:0;text-wrap:balance}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .cc.arch{opacity:.72}
+.docs{display:flex;flex-direction:column;gap:8px}
+.docs-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.doc{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--surface2);border-radius:12px}
+.doc .dn{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600;font-size:.92rem}
+.doc .dn small{display:block;color:var(--mute);font-weight:500;font-size:.76rem}
+#vBody img{max-width:100%;height:auto;border-radius:12px;display:block;margin:0 auto}
+#vBody iframe{width:100%;height:min(70dvh,640px);border:0;border-radius:12px;background:var(--surface2)}
+.qw{display:block;color:var(--crit);font-size:.82rem}
+#qRows{display:flex;flex-direction:column;gap:12px}
+#qRows label small{display:block;font-weight:500;color:var(--mute)}
+.pchart{width:100%;height:auto;display:block}
+.pchart text{fill:var(--mute);font-size:9px;font-family:inherit}
+.mchart{width:100%;height:auto;display:block}
+.mchart text{fill:var(--mute);font-size:9px;font-family:inherit}
+.prow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.prow .m{flex:1;min-width:0}.prow .m b{display:block;font-weight:600;overflow-wrap:anywhere}.prow .m span{display:block;font-size:.8rem;color:var(--mute)}
+.prow .a{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
 
 #auth{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg)}
 #auth[hidden]{display:none}
@@ -249,7 +266,39 @@ legend{font:700 .92rem var(--f-head);padding:0 6px}
 .rl .row .a{font-family:var(--f-mono);font-size:.9rem;font-weight:500}
 .rl .row{align-items:flex-start}
 .note{margin:2px 0 0;color:var(--mute);font-size:.85rem}
+.dl{flex-wrap:wrap}.dl .m{flex:1 1 150px}.dl .chip{margin-left:auto;white-space:normal}
+.brow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;align-items:center;width:100%;padding:12px 4px;margin:0;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:0}
+.brow:first-of-type{border-top:0}
+.brow:hover{background:var(--surface2)}
+.brow:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.brow .m{display:block;min-width:0}
+.brow .m b{display:block;font-weight:600;overflow-wrap:anywhere}
+.brow .m span{display:block;font-size:.8rem;color:var(--mute)}
+.brow .a{font:700 1rem var(--f-head);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cols{align-items:start}
+.ph{flex-wrap:wrap;gap:6px 10px}
+.btn.sm{white-space:nowrap}
 </style>
+
+<dialog id="vdlg" aria-labelledby="vTitle"><div class="sh"><div class="sh-head"><div class="t"><h2 id="vTitle">Dokument</h2></div><button type="button" class="x" data-act="closev" aria-label="Schließen">×</button></div><div class="sh-body" id="vBody"></div><div class="sh-foot" id="vFoot"></div></div></dialog>
+
+<dialog id="qdlg" aria-labelledby="qTitle"><form id="qform" class="sh">
+ <div class="sh-head"><div class="t"><h2 id="qTitle">Zähler ablesen</h2></div><button type="button" class="x" data-act="closeq" aria-label="Schließen">×</button></div>
+ <div class="sh-body"><label>Datum<input id="q-date" type="date" required></label><div id="qRows"></div><p class="hint" id="qHint"></p></div>
+ <div class="sh-foot"><button type="button" class="btn" data-act="closeq">Abbrechen</button><button type="submit" class="btn primary" id="qsave">Speichern</button></div>
+</form></dialog>
+
+<dialog id="kdlg" aria-labelledby="kTitle"><div class="sh">
+ <div class="sh-head"><div class="t"><h2 id="kTitle">Kündigung vorbereiten</h2><p id="kSub"></p></div><button type="button" class="x" data-act="closek" aria-label="Schließen">×</button></div>
+ <div class="sh-body">
+  <p class="hint" id="kHint"></p>
+  <div class="fg"><label>Dein Name<input id="k-name" autocomplete="name"></label><label>Kündigen zum<input id="k-date" type="date"></label></div>
+  <label>Deine Anschrift<textarea id="k-addr" rows="2" autocomplete="street-address"></textarea></label>
+  <label>Schreiben<textarea id="k-text" rows="14"></textarea></label>
+  <p class="hint">Das ist eine Vorlage und keine Rechtsberatung. Prüfe Form und Frist in deinem Vertrag. Änderst du Name, Anschrift oder Datum, wird der Text neu erzeugt.</p>
+ </div>
+ <div class="sh-foot"><button type="button" class="btn" data-act="closek">Schließen</button><button type="button" class="btn primary" data-act="kcopy">Text kopieren</button></div>
+</div></dialog>
 
 <dialog id="sheet" aria-labelledby="shTitle"><div class="sh" id="sheetBody"></div></dialog>
 
@@ -294,12 +343,21 @@ legend{font:700 .92rem var(--f-head);padding:0 6px}
       <label>Kündigungsfrist<input id="f-notice" type="number" min="0" step="1" inputmode="numeric" placeholder="z. B. 3"></label>
       <label>Einheit<select id="f-unit"><option value="m">Monate</option><option value="w">Wochen</option><option value="d">Tage</option></select></label>
      </div>
+     <div class="fg">
+      <label>Inhaber<input id="f-owner" list="owners" autocomplete="off" placeholder="z. B. Jannik"><datalist id="owners"></datalist></label>
+      <label>Abbuchung im Monat<select id="f-pay"><option value="0">automatisch (Vertragsbeginn)</option><option value="1">Januar</option><option value="2">Februar</option><option value="3">März</option><option value="4">April</option><option value="5">Mai</option><option value="6">Juni</option><option value="7">Juli</option><option value="8">August</option><option value="9">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Dezember</option></select></label>
+     </div>
+     <label>Preisverlauf<textarea id="f-prices" rows="3" placeholder="Eine Zeile pro Preis, zum Beispiel:&#10;ab 01.04.2025: 12,99&#10;ab 01.01.2026: 14,99"></textarea></label>
+     <div class="fg">
+      <label>Kundenportal (Link)<input id="f-portal" inputmode="url" autocomplete="off" placeholder="https://…"></label>
+      <label>Kontakt oder Kündigungsadresse<textarea id="f-contact" rows="3" placeholder="Anschrift, E-Mail oder Hotline"></textarea></label>
+     </div>
     </div>
    </fieldset>
    <label>Notizen<textarea id="f-notes" placeholder="z. B. Sonderkündigungsrecht bei Preiserhöhung, Ansprechpartner, Tarifname"></textarea></label>
   </div>
   <div class="sh-foot">
-   <button type="button" class="btn" id="cancel">Abbrechen</button>
+   <button type="button" class="btn danger" id="f-del" data-act="del" hidden style="margin-right:auto">Löschen</button><button type="button" class="btn" id="cancel">Abbrechen</button>
    <button type="submit" class="btn primary" id="save">Speichern</button>
   </div>
  </form>
@@ -342,7 +400,7 @@ legend{font:700 .92rem var(--f-head);padding:0 6px}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,getDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 const firebaseConfig = {
   apiKey: "AIzaSyD9pFm7VPOR4LipwIRYsu7YG9y6tIalTms",
   authDomain: "piro-money.firebaseapp.com",
@@ -355,7 +413,7 @@ const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
 const shim={collection:function(name){return{
-  doc:function(id){var r=doc(fs,name,id);return{set:function(d){return setDoc(r,d)},delete:function(){return deleteDoc(r)}}},
+  doc:function(id){var r=doc(fs,name,id);return{set:function(d){return setDoc(r,d)},delete:function(){return deleteDoc(r)},get:function(){return getDoc(r).then(function(x){return x.exists()?x.data():null})}}},
   onSnapshot:function(ok,err){return onSnapshot(collection(fs,name),{includeMetadataChanges:true},ok,err)}
 }}};
 window.fbSignOut=function(){signOut(auth).then(function(){location.reload()})};
@@ -381,7 +439,7 @@ document.getElementById("authform").addEventListener("submit",async function(ev)
 "use strict";
 var COL="entries";
 var db=null,dl=true,entries=[],loaded=false,statusMsg="Daten werden geladen …",tab="uebersicht",editingId=null,flt="all";
-var armed=null,armTimer=null,toastTimer=null;
+var armed=null,armTimer=null,toastTimer=null,fmeta=[],fLoaded=false,viewUrl=null;
 var NF=new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR"});
 var NF0=new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR",maximumFractionDigits:0});
 var IV={1:"monatlich",3:"vierteljährlich",6:"halbjährlich",12:"jährlich"};
@@ -476,7 +534,7 @@ function renderOverview(){
   var ks=Object.keys(cat).sort(function(a,b){return cat[b]-cat[a]}),mx=ks.length?cat[ks[0]]:1;
   h+='<div class="panel"><div class="ph"><h2>Ausgaben nach Kategorie</h2><span class="sum">pro Monat</span></div><div class="bars">'
     +(ks.length?ks.map(function(k){return'<div class="b"><div class="l"><span>'+esc(k)+'</span><span class="num">'+eur(cat[k])+'</span></div><div class="t"><i style="width:'+(cat[k]/mx*100)+'%"></i></div></div>'}).join(""):'<p class="hint">Noch keine Ausgaben.</p>')
-    +'</div></div>'+meterPanel()+'</div>';
+    +'</div></div>'+ownerPanel()+payPanel()+meterPanel()+'</div>';
   el.innerHTML=h;
 }
 
@@ -501,18 +559,20 @@ function renderContracts(){
   var qEl=$("q"),needle=qEl?qEl.value.toLowerCase().trim():"";
   var cats={};all.forEach(function(e){if(e.cat)cats[e.cat]=1});
   var rows=(flt==="arch"?arch:all).map(function(e){return{e:e,t:term(e)}}).filter(function(x){
-    if(needle&&[x.e.name,x.e.provider,x.e.cat,x.e.notes].join(" ").toLowerCase().indexOf(needle)<0)return false;
+    if(needle&&[x.e.name,x.e.provider,x.e.cat,x.e.owner,x.e.notes].join(" ").toLowerCase().indexOf(needle)<0)return false;
     if(flt==="soon"){var u=urg(x.t);return !!u&&u.d<=90}
     if(flt.indexOf("cat:")===0)return x.e.cat===flt.slice(4);
+    if(flt.indexOf("own:")===0)return x.e.owner===flt.slice(4);
     return true;
   });
   rows.sort(function(a,b){var d=sortKey(a)-sortKey(b);if(isNaN(d)||d===0)return String(a.e.name).localeCompare(String(b.e.name),"de");return d});
-  var per=all.reduce(function(a,e){return a+mo(e)},0);
+  var per=rows.reduce(function(a,x){return a+mo(x.e)},0);var owners={};all.forEach(function(e){if(e.owner)owners[e.owner]=1});
   var chips='<button type="button" class="fc" data-act="flt" data-v="all" aria-pressed="'+(flt==="all")+'">Alle</button><button type="button" class="fc" data-act="flt" data-v="soon" aria-pressed="'+(flt==="soon")+'">Bald fällig</button>'
     +Object.keys(cats).sort().map(function(c){return'<button type="button" class="fc" data-act="flt" data-v="cat:'+esc(c)+'" aria-pressed="'+(flt==="cat:"+c)+'">'+esc(c)+'</button>'}).join("")
+    +Object.keys(owners).sort().map(function(o){return'<button type="button" class="fc" data-act="flt" data-v="own:'+esc(o)+'" aria-pressed="'+(flt==="own:"+o)+'">'+esc(o)+'</button>'}).join("")
     +(arch.length?'<button type="button" class="fc" data-act="flt" data-v="arch" aria-pressed="'+(flt==="arch")+'">Archiv ('+arch.length+')</button>':'');
   var keep=document.activeElement&&document.activeElement.id==="q";
-  el.innerHTML='<div class="tb"><input id="q" type="search" placeholder="Verträge suchen" aria-label="Verträge durchsuchen" value="'+esc(qEl?qEl.value:"")+'"><p class="hint num">'+(flt==="arch"?arch.length+' archivierte Verträge, nicht in den Summen':all.length+' Verträge · '+eur(per)+' pro Monat · '+eur(per*12)+' pro Jahr')+'</p></div>'
+  el.innerHTML='<div class="tb"><input id="q" type="search" placeholder="Verträge suchen" aria-label="Verträge durchsuchen" value="'+esc(qEl?qEl.value:"")+'"><p class="hint num">'+(flt==="arch"?arch.length+' archivierte Verträge, nicht in den Summen':rows.length+' Verträge · '+eur(per)+' pro Monat · '+eur(per*12)+' pro Jahr')+'</p></div>'
     +'<div class="chips" role="group" aria-label="Filter">'+chips+'</div>'
     +(rows.length?'<div class="cards">'+rows.map(cardHtml).join("")+'</div>':'<div class="panel empty"><p>Keine Treffer für diese Auswahl.</p></div>');
   if(keep){var n=$("q");n.focus();try{n.setSelectionRange(n.value.length,n.value.length)}catch(e){}}
@@ -529,6 +589,8 @@ function openSheet(id){
   var t=e.kind==="fixed"?term(e):{open:true},iv=Number(e.interval)||1;
   var facts=
     fact("Betrag",iv>1?eur(e.amount)+" pro "+IU[iv]:"")+
+    fact("Inhaber",e.owner)+
+    fact("Fällig im",(e.kind!=="income"&&iv>1)?MONTHS[payBase(e)]+(iv<12?", dann alle "+iv+" Monate":""):"")+
     fact("Kunden-/Vertragsnummer",e.custno,true)+
     fact("Benutzername",e.login,true)+
     fact("Passwort-Hinweis",e.pwhint)+
@@ -542,8 +604,8 @@ function openSheet(id){
   var sid=esc(e.id);
   $("sheetBody").innerHTML='<div class="sh-head">'+av(e)+'<div class="t"><h2 id="shTitle">'+esc(e.name)+'</h2><p>'+esc(sub||"–")+'</p></div><button type="button" class="x" data-act="close" aria-label="Schließen">×</button></div>'
     +'<div class="sh-body"><div class="price"><b>'+eur(mo(e))+'</b><span>pro Monat</span></div><div>'+(e.archived?archChip(e):chipFor(t,e))+'</div>'
-    +(facts?'<dl class="facts" style="margin:0">'+facts+'</dl>':'')+(e.notes?'<p class="notes">'+esc(e.notes)+'</p>':'')+'</div>'
-    +'<div class="sh-foot"><button type="button" class="btn danger" data-act="del" data-id="'+sid+'" data-sheet="1">Löschen</button>'+(e.kind==="fixed"?'<button type="button" class="btn" data-act="archive" data-id="'+sid+'">'+(e.archived?'Wiederherstellen':'Archivieren')+'</button>':'')+'<button type="button" class="btn primary" data-act="edit" data-id="'+sid+'">Bearbeiten</button></div>';
+    +(facts?'<dl class="facts" style="margin:0">'+facts+'</dl>':'')+(e.notes?'<p class="notes">'+esc(e.notes)+'</p>':'')+priceHtml(e)+contactHtml(e)+docsHtml(e)+'</div>'
+    +'<div class="sh-foot"><button type="button" class="btn danger" data-act="del" data-id="'+sid+'" data-sheet="1">Löschen</button>'+(e.kind==="fixed"&&!e.archived?'<button type="button" class="btn" data-act="kdl" data-id="'+sid+'">Kündigung vorbereiten</button>':'')+(e.kind==="fixed"?'<button type="button" class="btn" data-act="archive" data-id="'+sid+'">'+(e.archived?'Wiederherstellen':'Archivieren')+'</button>':'')+'<button type="button" class="btn primary" data-act="edit" data-id="'+sid+'">Bearbeiten</button></div>';
   var d=$("sheet");
   if(!d.open){if(d.showModal)d.showModal();else d.setAttribute("open","")}
 }
@@ -553,8 +615,7 @@ function closeSheet(){var d=$("sheet");if(d.open)d.close()}
 function rowHtml(e){
   var iv=Number(e.interval)||1;
   var sub=[e.cat||"",IV[iv]||""].filter(Boolean).join(" · ")+(iv>1?" ("+eur(e.amount)+")":"");
-  var id=esc(e.id);
-  return'<div class="row">'+av(e,true)+'<div class="m"><b>'+esc(e.name)+'</b><span>'+esc(sub)+'</span></div><span class="a">'+eur(mo(e))+'</span><span class="acts"><button type="button" class="mini" data-act="'+(e.kind==="fixed"?"open":"edit")+'" data-id="'+id+'">'+(e.kind==="fixed"?"Details":"Ändern")+'</button><button type="button" class="mini danger" data-act="del" data-id="'+id+'">Löschen</button></span></div>';
+  return'<button type="button" class="brow" data-act="'+(e.kind==="fixed"?"open":"edit")+'" data-id="'+esc(e.id)+'">'+av(e,true)+'<span class="m"><b>'+esc(e.name)+'</b><span>'+esc(sub)+'</span></span><span class="a">'+eur(mo(e))+'</span></button>';
 }
 function renderBudget(){
   var el=$("p-budget");
@@ -572,7 +633,7 @@ function renderBudget(){
 function renderBackup(){
   var el=$("p-sicherung");
   var ex=hasExamples();
-  el.innerHTML='<div class="panel"><div class="ph"><h2>Sicherung herunterladen</h2></div><p class="hint">Lade eure Daten als Datei herunter, falls die App einmal nicht mehr erreichbar ist. Ein Stand pro Monat reicht. Die Dateien enthalten auch Kundennummern und Logins, bewahre sie sicher auf.</p>'
+  el.innerHTML='<div class="panel"><div class="ph"><h2>Sicherung herunterladen</h2></div><p class="hint">Lade eure Daten als Datei herunter, falls die App einmal nicht mehr erreichbar ist. Ein Stand pro Monat reicht. Die Dateien enthalten auch Kundennummern und Logins, bewahre sie sicher auf. Die Komplettsicherung (JSON) enthält auch die hochgeladenen Dokumente und kann deshalb größer sein.'+(fmeta.length?' Aktuell: '+fmeta.length+' Dokumente mit zusammen '+fsize(fmeta.reduce(function(a,f){return a+(f.size||0)},0))+' (gratis sind rund 1 GB).':'')+'</p>'
     +(dl?'<div class="bk"><button type="button" class="btn" data-act="export-csv">Tabelle für Excel (CSV)</button><button type="button" class="btn" data-act="export-readings">Zählerstände (CSV)</button><button type="button" class="btn" data-act="export-json">Komplettsicherung (JSON)</button></div>':'<p class="hint" style="margin-top:10px">Der Download ist in dieser Ansicht nicht verfügbar. Öffne die App im Browser oder am Computer.</p>')
     +'</div>'
     +(ex?'<div class="panel"><div class="ph"><h2>Beispieldaten</h2></div><p class="hint">Diese App enthält noch Beispieleinträge zum Ausprobieren.</p><div class="bk"><button type="button" class="btn" data-act="rmex">Beispiele entfernen</button></div></div>':'')
@@ -582,6 +643,8 @@ function renderBackup(){
 
 function renderBanner(){$("banner").hidden=!hasExamples()}
 function renderCats(){
+  var ow={};entries.forEach(function(e){if(e.owner)ow[e.owner]=1});ow["Gemeinsam"]=1;
+  $("owners").innerHTML=Object.keys(ow).map(function(c){return'<option value="'+esc(c)+'">'}).join("");
   var set={};DEFCATS.forEach(function(c){set[c]=1});entries.forEach(function(e){if(e.cat)set[e.cat]=1});
   $("cats").innerHTML=Object.keys(set).map(function(c){return'<option value="'+esc(c)+'">'}).join("");
 }
@@ -623,6 +686,12 @@ function openForm(id,kind){
   $("f-notice").value=e&&e.notice?e.notice:"";
   $("f-unit").value=e&&e.noticeUnit?e.noticeUnit:"m";
   $("f-notes").value=e?e.notes||"":"";
+  $("f-del").hidden=!e;if(e)$("f-del").setAttribute("data-id",id);
+  $("f-owner").value=e?e.owner||"":"";
+  $("f-pay").value=String(e&&e.payMonth?e.payMonth:0);
+  $("f-prices").value=e?pricesText(e.prices):"";
+  $("f-portal").value=e?e.portal||"":"";
+  $("f-contact").value=e?e.contact||"":"";
   updateKindUI();
   var d=$("dlg");
   if(d.showModal)d.showModal();else d.setAttribute("open","");
@@ -635,6 +704,8 @@ function readForm(){
     o.start=$("f-start").value||"";o.term=parseInt($("f-term").value,10)||0;
     o.auto=$("f-auto").checked;o.renew=parseInt($("f-renew").value,10)||0;
     o.notice=parseInt($("f-notice").value,10)||0;o.noticeUnit=$("f-unit").value;
+    o.owner=val("f-owner");o.payMonth=parseInt($("f-pay").value,10)||0;o.prices=parsePrices($("f-prices").value);
+    var pt=val("f-portal");if(pt&&!/^https?:\/\//i.test(pt))pt="https://"+pt;o.portal=pt;o.contact=$("f-contact").value.trim();
   }
   return o;
 }
@@ -659,7 +730,12 @@ async function save(){
 }
 async function doDelete(id,col){
   if(!db)return;
-  try{await db.collection(col||COL).doc(id).delete();closeSheet();toast("Gelöscht.")}catch(err){toast(writeErr(err))}
+  try{
+    var fl=(col&&col!==COL)?[]:filesOf(id);
+    await db.collection(col||COL).doc(id).delete();
+    for(var i=0;i<fl.length;i++){await db.collection("fileMeta").doc(fl[i].id).delete();await db.collection("fileData").doc(fl[i].id).delete()}
+    closeSheet();if($("dlg").open)$("dlg").close();toast("Gelöscht.")
+  }catch(err){toast(writeErr(err))}
 }
 async function removeExamples(){
   if(!db)return;
@@ -678,6 +754,210 @@ async function toggleArchive(id){
   d.updatedAt=Date.now();
   try{await db.collection(COL).doc(id).set(d);closeSheet();toast(d.archived?"Ins Archiv verschoben.":"Wiederhergestellt.")}
   catch(err){toast(writeErr(err))}
+}
+/* Dokumente: Fotos und kleine PDFs in der Datenbank */
+function fsize(n){return n<1048576?Math.max(1,Math.round(n/1024))+" KB":(n/1048576).toFixed(1).replace(".",",")+" MB"}
+function filesOf(id){return fmeta.filter(function(f){return f.entryId===id}).sort(function(a,b){return a.createdAt-b.createdAt})}
+function docsHtml(e){
+  var fl=filesOf(e.id);
+  return'<div class="docs"><div class="docs-h"><b>Dokumente</b><label class="btn sm" for="doc-file" style="cursor:pointer">Hinzufügen</label><input type="file" id="doc-file" accept="image/*,application/pdf" data-id="'+esc(e.id)+'" hidden></div>'
+    +(fl.length?fl.map(function(f){return'<div class="doc"><span class="dn">'+esc(f.name)+'<small>'+fsize(f.size)+'</small></span><button type="button" class="mini" data-act="docopen" data-id="'+esc(f.id)+'">Öffnen</button><button type="button" class="mini danger" data-act="docdel" data-id="'+esc(f.id)+'">Löschen</button></div>'}).join(""):'<p class="hint">Noch keine Dokumente. Foto vom Vertrag oder ein PDF bis 700 KB.</p>')+'</div>';
+}
+function readDataUrl(file){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=function(){rej(r.error)};r.readAsDataURL(file)})}
+function shrinkImage(file){
+  return new Promise(function(res,rej){
+    var u=URL.createObjectURL(file),im=new Image();
+    im.onload=function(){
+      var steps=[[1600,.72],[1400,.62],[1200,.52],[1000,.45]],out="";
+      for(var i=0;i<steps.length;i++){
+        var sc=Math.min(1,steps[i][0]/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");
+        c.width=Math.max(1,Math.round(im.naturalWidth*sc));c.height=Math.max(1,Math.round(im.naturalHeight*sc));
+        var g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+        out=c.toDataURL("image/jpeg",steps[i][1]);if(out.length<=950000)break;
+      }
+      URL.revokeObjectURL(u);res(out);
+    };
+    im.onerror=function(){URL.revokeObjectURL(u);rej(new Error("img"))};
+    im.src=u;
+  });
+}
+async function addDoc(file,entryId){
+  if(!file||!db)return;
+  try{
+    var name=file.name||"Dokument",data;
+    if(/^image\//.test(file.type)||/\.(jpe?g|png|heic|heif|webp)$/i.test(name)){toast("Wird gespeichert …");data=await shrinkImage(file);name=name.replace(/\.[^.]+$/,"")+".jpg"}
+    else if(file.type==="application/pdf"){
+      if(file.size>700*1024){toast("Das PDF ist zu groß (höchstens 700 KB). Fotografiere die Seiten stattdessen.");return}
+      toast("Wird gespeichert …");data=await readDataUrl(file);
+    }else{toast("Möglich sind Fotos und PDF-Dateien.");return}
+    if(data.length>1000000){toast("Die Datei ist zu groß.");return}
+    var id="f"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    await db.collection("fileData").doc(id).set({data:data});
+    await db.collection("fileMeta").doc(id).set({entryId:entryId,name:name,type:data.slice(5,data.indexOf(";")),size:Math.round(data.length*0.75),createdAt:Date.now()});
+    toast("Dokument gespeichert.");
+  }catch(err){toast(err&&err.message==="img"?"Das Bild konnte nicht gelesen werden.":writeErr(err))}
+}
+async function openDoc(id){
+  var m=fmeta.filter(function(f){return f.id===id})[0];if(!m||!db)return;
+  try{
+    var d=await db.collection("fileData").doc(id).get();
+    if(!d||!d.data){toast("Die Datei wurde nicht gefunden.");return}
+    var blob=await (await fetch(d.data)).blob();
+    if(viewUrl)URL.revokeObjectURL(viewUrl);
+    viewUrl=URL.createObjectURL(blob);
+    $("vTitle").textContent=m.name;
+    $("vBody").innerHTML=(m.type==="application/pdf"?'<iframe title="'+esc(m.name)+'" src="'+viewUrl+'"></iframe>':'<img alt="'+esc(m.name)+'" src="'+viewUrl+'">');
+    $("vFoot").innerHTML='<a class="btn" href="'+viewUrl+'" download="'+esc(m.name)+'">Herunterladen</a>'+(m.type==="application/pdf"?'<a class="btn" href="'+viewUrl+'" target="_blank" rel="noopener">Im Browser öffnen</a>':'');
+    var v=$("vdlg");if(!v.open){if(v.showModal)v.showModal();else v.setAttribute("open","")}
+  }catch(err){toast("Die Datei konnte nicht geladen werden.")}
+}
+async function deleteDoc(id){
+  if(!db)return;
+  try{await db.collection("fileMeta").doc(id).delete();await db.collection("fileData").doc(id).delete();toast("Dokument gelöscht.")}
+  catch(err){toast(writeErr(err))}
+}
+/* Preisverlauf, Zahlungsplan, Inhaber */
+var MONTHS=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+var MSHORT=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+function dnum(x){x=String(x).trim();if(x.indexOf(",")>=0)x=x.replace(/\./g,"").replace(",",".");return parseFloat(x)}
+function parsePrices(text){
+  var map={};
+  String(text||"").split(/\r?\n/).forEach(function(line){
+    var m=line.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})[^\d]*([\d.,]+)/);
+    if(!m)return;
+    var a=dnum(m[4]);if(!isFinite(a))return;
+    var d=new Date(+m[3],+m[2]-1,+m[1]);if(isNaN(d.getTime()))return;
+    map[iso(d)]=a;
+  });
+  return Object.keys(map).sort().map(function(k){return{from:k,amount:map[k]}});
+}
+function pricesText(p){return(p||[]).map(function(x){var d=pd(x.from);return d?"ab "+fmt(d)+": "+String(x.amount).replace(".",","):""}).filter(Boolean).join("\n")}
+function payBase(e){var pm=Number(e.payMonth)||0;if(pm>0)return pm-1;var s0=pd(e.start);return s0?s0.getMonth():0}
+function paysIn(e,m){var iv=Number(e.interval)||1;if(iv<=1)return true;return(((m-payBase(e))%iv)+iv)%iv===0}
+function monthPlan(){
+  var t=today(),out=[],i;
+  for(i=0;i<12;i++){var d=new Date(t.getFullYear(),t.getMonth()+i,1);out.push({m:d.getMonth(),y:d.getFullYear(),base:0,extra:0})}
+  act().filter(function(e){return e.kind!=="income"}).forEach(function(e){
+    var iv=Number(e.interval)||1,amt=Number(e.amount)||0;
+    out.forEach(function(o){if(iv===1)o.base+=amt;else if(paysIn(e,o.m))o.extra+=amt});
+  });
+  return out;
+}
+function payPanel(){
+  var per=act().filter(function(e){return e.kind!=="income"&&(Number(e.interval)||1)>1});
+  if(!per.length)return"";
+  var plan=monthPlan(),mx=1;
+  plan.forEach(function(o){mx=Math.max(mx,o.base+o.extra)});
+  var W=340,H=150,top=16,bot=20,ph=H-top-bot,slot=(W-8)/12,bw=slot*.62,svg='<svg class="mchart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Zahlungen pro Monat">';
+  plan.forEach(function(o,i){
+    var x=4+i*slot+(slot-bw)/2,hb=o.base/mx*ph,he=o.extra/mx*ph,yb=H-bot-hb,ye=yb-he;
+    if(hb>0)svg+='<rect x="'+x+'" y="'+yb+'" width="'+bw+'" height="'+hb+'" rx="3" fill="var(--mute)" fill-opacity=".35"/>';
+    if(he>0)svg+='<rect x="'+x+'" y="'+ye+'" width="'+bw+'" height="'+he+'" rx="3" fill="var(--accent)"/><text x="'+(x+bw/2)+'" y="'+(ye-4)+'" text-anchor="middle">'+nfv(o.base+o.extra,0)+'</text>';
+    svg+='<text x="'+(x+bw/2)+'" y="'+(H-6)+'" text-anchor="middle">'+MSHORT[o.m]+'</text>';
+  });
+  svg+='</svg>';
+  var reserve=per.reduce(function(a,e){return a+mo(e)},0),peak=plan.slice().sort(function(a,b){return(b.base+b.extra)-(a.base+a.extra)})[0];
+  var rows=per.map(function(e){var k=0;for(var i=0;i<12;i++){if(paysIn(e,plan[i].m)){k=i;break}}return{e:e,k:k,m:plan[k].m}}).sort(function(a,b){return a.k-b.k}).slice(0,8)
+    .map(function(x){var iv=Number(x.e.interval)||1;return'<div class="prow">'+av(x.e,true)+'<div class="m"><b>'+esc(x.e.name)+'</b><span>'+MONTHS[x.m]+' · '+IV[iv]+'</span></div><span class="a">'+eur(x.e.amount)+'</span></div>'}).join("");
+  return'<div class="panel"><div class="ph"><h2>Zahlungen in den nächsten 12 Monaten</h2></div>'+svg
+    +'<p class="hint" style="margin-top:8px">Die hellen Balken sind die monatlichen Kosten, die farbigen die Jahres- und Quartalszahlungen. Im '+MONTHS[peak.m]+' wird es mit '+eur0(peak.base+peak.extra)+' am teuersten. Legt ihr monatlich <b>'+eur(reserve)+'</b> für diese Zahlungen zurück, sind sie immer gedeckt.</p>'
+    +'<div style="margin-top:6px">'+rows+'</div></div>';
+}
+function ownerPanel(){
+  var sums={},n=0;
+  act().filter(function(e){return e.kind==="fixed"}).forEach(function(e){var o=e.owner||"";if(o)n++;var k=o||"Ohne Angabe";sums[k]=(sums[k]||0)+mo(e)});
+  if(!n)return"";
+  var ks=Object.keys(sums).sort(function(a,b){return sums[b]-sums[a]}),mx=sums[ks[0]]||1;
+  return'<div class="panel"><div class="ph"><h2>Verträge nach Inhaber</h2><span class="sum">pro Monat</span></div><div class="bars">'
+    +ks.map(function(k){return'<div class="b"><div class="l"><span>'+esc(k)+'</span><span class="num">'+eur(sums[k])+'</span></div><div class="t"><i style="width:'+(sums[k]/mx*100)+'%"></i></div></div>'}).join("")+'</div></div>';
+}
+function priceHtml(e){
+  var p=(e.prices||[]).filter(function(x){return x&&pd(x.from)&&isFinite(Number(x.amount))}).map(function(x){return{d:pd(x.from),a:Number(x.amount)}}).sort(function(a,b){return a.d-b.d});
+  if(p.length<2)return"";
+  var first=p[0].a,last=p[p.length-1].a,pct=first>0?Math.round((last/first-1)*100):0;
+  var W=300,H=84,pl=10,pr=10,pt=16,pb=16,t0=p[0].d.getTime(),t1=Math.max(today().getTime(),p[p.length-1].d.getTime()),span=Math.max(t1-t0,86400000);
+  var amin=Math.min.apply(null,p.map(function(x){return x.a})),amax=Math.max.apply(null,p.map(function(x){return x.a}));if(amax===amin)amax=amin+1;
+  function X(t){return pl+(t-t0)/span*(W-pl-pr)}function Y(a){return pt+(1-(a-amin)/(amax-amin))*(H-pt-pb)}
+  var d="M"+X(t0)+" "+Y(p[0].a),lab='<text x="'+X(t0)+'" y="'+(Y(p[0].a)-6)+'" text-anchor="start">'+nfv(p[0].a,2)+'</text>',i;
+  for(i=1;i<p.length;i++){
+    var x=X(p[i].d.getTime());d+=" L"+x+" "+Y(p[i-1].a)+" L"+x+" "+Y(p[i].a);
+    lab+='<text x="'+x+'" y="'+(Y(p[i].a)-6)+'" text-anchor="'+(i===p.length-1&&x>W-40?"end":"middle")+'">'+nfv(p[i].a,2)+'</text>';
+  }
+  d+=" L"+X(t1)+" "+Y(last);
+  var svg='<svg class="pchart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Preisverlauf"><path d="'+d+'" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/><circle cx="'+X(t1)+'" cy="'+Y(last)+'" r="3.5" fill="var(--accent)"/>'+lab
+    +'<text x="'+pl+'" y="'+(H-3)+'" text-anchor="start">'+fmt(p[0].d)+'</text><text x="'+(W-pr)+'" y="'+(H-3)+'" text-anchor="end">heute</text></svg>';
+  var rows=p.map(function(x,i){
+    var chip="";if(i>0){var df=x.a-p[i-1].a;chip='<span class="chip '+(df>0?"warn":"ok")+'">'+(df>0?"+":"−")+eur(Math.abs(df))+'</span>'}
+    return'<div class="doc"><span class="dn">'+eur(x.a)+'<small>ab '+fmt(x.d)+'</small></span>'+chip+'</div>';
+  }).join("");
+  return'<div class="docs"><div class="docs-h"><b>Preisverlauf</b><span class="chip '+(pct>0?"warn":(pct<0?"ok":"mute"))+'">'+(pct>0?"+":"")+pct+' % seit '+fmt(p[0].d)+'</span></div>'+svg+rows+'</div>';
+}
+function contactHtml(e){
+  var link=(e.portal&&/^https?:\/\//i.test(e.portal))?'<a class="btn sm" href="'+esc(e.portal)+'" target="_blank" rel="noopener noreferrer">Kundenportal öffnen</a>':"";
+  if(!link&&!e.contact)return"";
+  return'<div class="docs"><div class="docs-h"><b>Kontakt</b>'+link+'</div>'+(e.contact?'<p class="notes">'+esc(e.contact)+'</p>':'')+'</div>';
+}
+
+/* Zähler schnell ablesen */
+var qWarn={};
+function lastBefore(m,dateIso){var dd=pd(dateIso),l=mReadings(m).filter(function(x){return iso(x.d)!==dateIso&&x.d<=dd});return l[l.length-1]||null}
+function openQuick(){
+  qWarn={};
+  $("q-date").value=iso(today());
+  $("qRows").innerHTML=MKEYS.map(function(m){
+    var l=mReadings(m),last=l[l.length-1],u=cfgOf(m).unit;
+    return'<label for="q-'+m+'">'+METERS[m].label+'<small>'+(last?'zuletzt '+nfv(last.v,3)+' '+esc(u)+' am '+fmt(last.d):'noch kein Stand')+'</small><input id="q-'+m+'" inputmode="decimal" autocomplete="off" placeholder="Stand in '+esc(u)+'"></label><span class="qw" id="qw-'+m+'" role="status"></span>';
+  }).join("");
+  $("qHint").textContent="Felder, die du leer lässt, werden übersprungen.";
+  var d=$("qdlg");if(d.showModal)d.showModal();else d.setAttribute("open","");
+}
+async function saveQuick(){
+  if(!db)return;
+  var date=$("q-date").value;if(!pd(date)){toast("Bitte ein Datum angeben.");return}
+  var jobs=[],bad=false;
+  MKEYS.forEach(function(m){
+    var raw=$("q-"+m).value.trim();if(!raw)return;
+    var v=dnum(raw);
+    if(!(v>=0)){$("qw-"+m).textContent="Bitte eine Zahl eingeben.";bad=true;return}
+    var prev=lastBefore(m,date);
+    if(prev&&v<prev.v&&!qWarn[m]){qWarn[m]=true;$("qw-"+m).textContent="Niedriger als zuletzt ("+nfv(prev.v,3)+"). Wenn der Zähler getauscht wurde, speichere noch einmal.";bad=true;return}
+    jobs.push({m:m,v:v});
+  });
+  if(bad)return;
+  if(!jobs.length){toast("Trage mindestens einen Zählerstand ein.");return}
+  $("qsave").disabled=true;
+  try{
+    for(var i=0;i<jobs.length;i++){
+      var j=jobs[i],same=mReadings(j.m).filter(function(x){return iso(x.d)===date})[0];
+      var id=same?same.id:("r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+      await db.collection("readings").doc(id).set({meter:j.m,date:date,value:j.v,note:"",createdAt:Date.now(),updatedAt:Date.now()});
+    }
+    $("qdlg").close();toast(jobs.length===1?"Zählerstand gespeichert.":jobs.length+" Zählerstände gespeichert.");
+  }catch(err){toast(writeErr(err))}
+  $("qsave").disabled=false;
+}
+
+/* Kündigung vorbereiten */
+var kEntry=null;
+function kSender(){try{return JSON.parse(localStorage.getItem("piros-sender")||"{}")}catch(e){return{}}}
+function kText(){
+  var e=kEntry;if(!e)return"";
+  var name=$("k-name").value.trim()||"[Dein Name]",addr=$("k-addr").value.trim()||"[Deine Anschrift]",dt=pd($("k-date").value);
+  var rec=(e.provider||"[Anbieter]")+(e.contact?"\n"+e.contact:"");
+  var no=e.custno?"\nKunden-/Vertragsnummer: "+e.custno:"";
+  return name+"\n"+addr+"\n\n"+rec+"\n\n"+fmt(today())+"\n\nKündigung meines Vertrags „"+e.name+"“"+no+"\n\nSehr geehrte Damen und Herren,\n\nhiermit kündige ich den oben genannten Vertrag fristgerecht "+(dt?"zum "+fmt(dt)+", hilfsweise zum nächstmöglichen Zeitpunkt":"zum nächstmöglichen Zeitpunkt")+". Bitte bestätigen Sie mir die Kündigung und das Vertragsende schriftlich.\n\nMit freundlichen Grüßen\n\n"+name;
+}
+function kRefresh(){$("k-text").value=kText()}
+function openKdl(id){
+  var e=entries.filter(function(x){return x.id===id})[0];if(!e)return;
+  closeSheet();kEntry=e;
+  var t=term(e),snd=kSender();
+  $("k-name").value=snd.name||"";$("k-addr").value=snd.addr||"";
+  $("k-date").value=(!t.open&&t.end)?iso(t.end):"";
+  $("kSub").textContent=e.name;
+  $("kHint").textContent=(!t.open&&t.auto)?"Letzter Kündigungstag: "+fmt(t.deadline)+". Bis dahin muss das Schreiben beim Anbieter eingehen.":((t.open&&e.notice)?"Kündigungsfrist: "+noticeTxt(e)+". Wähle ein Datum frühestens nach Ablauf dieser Frist.":"Lasse das Datum leer, wenn du zum nächstmöglichen Zeitpunkt kündigen willst.");
+  kRefresh();
+  var d=$("kdlg");if(d.showModal)d.showModal();else d.setAttribute("open","");
 }
 function resetArm(){
   clearTimeout(armTimer);
@@ -710,15 +990,30 @@ async function importJson(file){
         await db.collection(sets[i][0]).doc(String(id)).set(o);n++;
       }
     }
+    var fl=Array.isArray(j.files)?j.files:[];
+    for(var q=0;q<fl.length;q++){
+      var f=Object.assign({},fl[q]),fid=f.id,fdata=f.data;delete f.id;delete f.data;
+      if(!fid||!fdata)continue;
+      await db.collection("fileData").doc(String(fid)).set({data:fdata});
+      await db.collection("fileMeta").doc(String(fid)).set(f);n++;
+    }
     var mc=j.meterConfig||{};
     for(var key in mc){if(mc[key]&&!mc[key].example){await db.collection("meterConfig").doc(key).set(mc[key]);n++}}
     toast(n+" Einträge eingespielt.");
   }catch(e){toast("Die Datei konnte nicht gelesen werden.")}
 }
-function exportJson(){
+async function exportJson(){
   var list=entries.slice().sort(function(a,b){return String(a.id).localeCompare(String(b.id))});
   var rl=readings.slice().sort(function(a,b){return String(a.id).localeCompare(String(b.id))});
-  saveFile("piros-haushalt-"+stamp()+".json",JSON.stringify({app:"Piros Haushalt und mehr",exportedAt:new Date().toISOString(),entries:list,readings:rl,meterConfig:cfgs},null,2));
+  var files=[];
+  try{
+    if(fmeta.length)toast("Dokumente werden gesammelt …");
+    for(var i=0;i<fmeta.length;i++){
+      var d=await db.collection("fileData").doc(fmeta[i].id).get();
+      if(d&&d.data)files.push(Object.assign({},fmeta[i],{data:d.data}));
+    }
+  }catch(e){toast("Die Dokumente konnten nicht alle geladen werden. Bitte noch einmal versuchen.");return}
+  saveFile("piros-haushalt-"+stamp()+".json",JSON.stringify({app:"Piros Haushalt und mehr",exportedAt:new Date().toISOString(),entries:list,readings:rl,meterConfig:cfgs,files:files}));
 }
 function exportReadings(){
   var head=["Zähler","Datum","Zählerstand","Einheit","Notiz"],rows=[];
@@ -817,7 +1112,7 @@ function renderMeters(){
   var el=$("p-zaehler");
   if(!rLoaded){el.innerHTML=loadingBox();return}
   var chips='<div class="seg" role="group" aria-label="Zähler">'+MKEYS.map(function(k){return'<button type="button" class="fc" data-act="meter" data-v="'+k+'" aria-pressed="'+(meter===k)+'">'+METERS[k].label+'</button>'}).join("")+'</div>';
-  var top='<div class="tb">'+chips+'<span style="margin-left:auto"></span><button type="button" class="btn primary" data-act="newr" data-m="'+meter+'">Zählerstand eintragen</button></div>';
+  var top='<div class="tb">'+chips+'<span style="margin-left:auto"></span><button type="button" class="btn" data-act="qread">Alle ablesen</button><button type="button" class="btn primary" data-act="newr" data-m="'+meter+'">Zählerstand eintragen</button></div>';
   var list=mReadings(meter),cfg=cfgOf(meter),unit=cfg.unit,f=forecastOf(meter),h=top;
   if(!list.length){
     el.innerHTML=h+'<div class="panel empty"><h3>Noch kein Zählerstand für '+METERS[meter].label+'</h3><p>Trage den aktuellen Stand ein. Ab dem zweiten Stand, mindestens 30 Tage später, rechne ich Verbrauch und Prognose aus.</p><button type="button" class="btn primary" data-act="newr" data-m="'+meter+'">Ersten Stand eintragen</button></div>';
@@ -842,7 +1137,7 @@ function renderMeters(){
   el.innerHTML=h;
 }
 function meterPanel(){
-  var h='<div class="panel"><div class="ph"><h2>Zählerstände</h2><button type="button" class="btn sm" data-act="newr">Eintragen</button></div>';
+  var h='<div class="panel"><div class="ph"><h2>Zählerstände</h2><span style="display:flex;gap:6px"><button type="button" class="btn sm" data-act="qread">Alle ablesen</button><button type="button" class="btn sm" data-act="newr">Eintragen</button></span></div>';
   if(!rLoaded)return h+'<p class="hint">'+esc(statusMsg)+'</p></div>';
   MKEYS.forEach(function(m){
     var l=mReadings(m),last=l[l.length-1],age=last?diffDays(today(),last.d):0;
@@ -913,6 +1208,21 @@ document.addEventListener("click",function(ev){
   else if(act==="open"){openSheet(id)}
   else if(act==="close"){closeSheet()}
   else if(act==="archive"){toggleArchive(id)}
+  else if(act==="qread"){openQuick()}
+  else if(act==="closeq"){$("qdlg").close()}
+  else if(act==="kdl"){openKdl(id)}
+  else if(act==="closek"){$("kdlg").close()}
+  else if(act==="kcopy"){
+    var kt=$("k-text").value;
+    try{navigator.clipboard.writeText(kt).then(function(){toast("Text kopiert.")},function(){$("k-text").select();toast("Kopieren nicht möglich. Der Text ist markiert.")})}
+    catch(e){$("k-text").select();toast("Kopieren nicht möglich. Der Text ist markiert.")}
+  }
+  else if(act==="docopen"){openDoc(id)}
+  else if(act==="closev"){$("vdlg").close()}
+  else if(act==="docdel"){
+    if(armed!==t){resetArm();armed=t;t.setAttribute("data-label",t.textContent);t.textContent="Sicher?";armTimer=setTimeout(resetArm,4000)}
+    else{resetArm();deleteDoc(id)}
+  }
   else if(act==="closeform"){$("dlg").close()}
   else if(act==="flt"){flt=t.getAttribute("data-v");renderContracts()}
   else if(act==="rmex"){removeExamples()}
@@ -941,6 +1251,12 @@ document.addEventListener("click",function(ev){
 document.addEventListener("input",function(ev){if(ev.target&&ev.target.id==="q")renderContracts()});
 document.addEventListener("change",function(ev){if(ev.target&&ev.target.id==="imp-file"){importJson(ev.target.files[0]);ev.target.value=""}});
 $("f-kind").addEventListener("change",updateKindUI);
+$("qform").addEventListener("submit",function(ev){ev.preventDefault();saveQuick()});
+["k-name","k-addr","k-date"].forEach(function(i){$(i).addEventListener("input",function(){
+  if(i!=="k-date"){try{localStorage.setItem("piros-sender",JSON.stringify({name:$("k-name").value,addr:$("k-addr").value}))}catch(e){}}
+  kRefresh()})});
+document.addEventListener("change",function(ev){if(ev.target&&ev.target.id==="doc-file"){var f=ev.target.files[0],eid=ev.target.getAttribute("data-id");ev.target.value="";addDoc(f,eid)}});
+$("vdlg").addEventListener("close",function(){$("vBody").innerHTML="";if(viewUrl){URL.revokeObjectURL(viewUrl);viewUrl=null}});
 $("r-meter").addEventListener("change",updateRHint);
 $("rcancel").addEventListener("click",function(){$("rdlg").close()});
 $("ccancel").addEventListener("click",function(){$("cdlg").close()});
@@ -970,6 +1286,9 @@ async function init(){
     rLoaded=true;
     readings=snap.docs.map(function(d){var o=Object.assign({},d.data());o.id=d.id;return o});
     renderAll();
+  },function(){});
+  db.collection("fileMeta").onSnapshot(function(snap){
+    fLoaded=true;fmeta=snap.docs.map(function(d){var o=Object.assign({},d.data());o.id=d.id;return o});renderAll();
   },function(){});
   db.collection("meterConfig").onSnapshot(function(snap){
     if(snap.metadata.fromCache&&snap.empty){return}
