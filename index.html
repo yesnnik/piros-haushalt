@@ -28,6 +28,7 @@ h1,h2,h3{font-family:var(--f-head);margin:0;text-wrap:balance}
 .num{font-variant-numeric:tabular-nums}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.cc.arch{opacity:.72}
 
 #auth{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg)}
 #auth[hidden]{display:none}
@@ -393,7 +394,8 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function eur(n){return NF.format(n)}
 function eur0(n){return NF0.format(n)}
 function mo(e){var a=Number(e.amount)||0,i=Number(e.interval)||1;return a/i}
-function sumKind(k){return entries.filter(function(e){return e.kind===k}).reduce(function(a,e){return a+mo(e)},0)}
+function act(){return entries.filter(function(e){return !e.archived})}
+function sumKind(k){return act().filter(function(e){return e.kind===k}).reduce(function(a,e){return a+mo(e)},0)}
 function hue(e){var s=String(e.cat||e.name||"x"),h=0,i;for(i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
 function av(e,sm){var n=String(e.name||"?").trim();return'<span class="av'+(sm?" sm":"")+'" style="--h:'+hue(e)+'" aria-hidden="true">'+esc(n.charAt(0).toUpperCase())+'</span>'}
 function bigMoney(n){var s=eur(n),i=s.lastIndexOf(",");return i<0?esc(s):esc(s.slice(0,i))+'<small>'+esc(s.slice(i))+'</small>'}
@@ -414,8 +416,8 @@ function term(e){
   var s=pd(e.start),tm=Number(e.term)||0,ren=Number(e.renew)||0;
   if(!s||tm<=0)return{open:true};
   var auto=!!e.auto&&ren>0,t=today(),k=0;
-  var end=addM(s,tm),dl2=noticeStart(end,e);
-  while(auto&&dl2<t&&k<600){k++;end=addM(s,tm+k*ren);dl2=noticeStart(end,e)}
+  var fe=e.firstEnd?pd(e.firstEnd):null,end=fe||addM(s,tm),dl2=noticeStart(end,e);
+  while(auto&&dl2<t&&k<600){k++;end=fe?addM(fe,k*ren):addM(s,tm+k*ren);dl2=noticeStart(end,e)}
   return{open:false,end:end,deadline:dl2,auto:auto};
 }
 function urg(t){if(t.open||!t.auto)return null;var d=diffDays(t.deadline,today());return{d:d,cls:d<=30?"crit":(d<=90?"warn":"ok")}}
@@ -430,7 +432,7 @@ function toast(msg){var el=$("toast");el.textContent=msg;el.hidden=false;clearTi
 function loadingBox(){return'<div class="panel empty"><p>'+esc(statusMsg)+'</p></div>'}
 
 function deadlineItems(){
-  return entries.filter(function(e){return e.kind==="fixed"}).map(function(e){return{e:e,t:term(e)}})
+  return act().filter(function(e){return e.kind==="fixed"}).map(function(e){return{e:e,t:term(e)}})
     .filter(function(x){return !x.t.open&&x.t.auto}).sort(function(a,b){return a.t.deadline-b.t.deadline});
 }
 
@@ -470,7 +472,7 @@ function renderOverview(){
   h+=dls.length?dls.slice(0,6).map(function(x){return'<button type="button" class="dl" data-act="open" data-id="'+esc(x.e.id)+'">'+av(x.e,true)+'<span class="m"><b>'+esc(x.e.name)+'</b><span>'+esc(x.e.provider||x.e.cat||"")+'</span></span>'+chipFor(x.t,x.e)+'</button>'}).join(""):'<p class="hint">Trage bei Verträgen Beginn, Laufzeit und Kündigungsfrist ein, dann erscheinen sie hier.</p>';
   h+='</div>';
   var cat={};
-  entries.filter(function(e){return e.kind!=="income"}).forEach(function(e){var k=e.cat||"Sonstiges";cat[k]=(cat[k]||0)+mo(e)});
+  act().filter(function(e){return e.kind!=="income"}).forEach(function(e){var k=e.cat||"Sonstiges";cat[k]=(cat[k]||0)+mo(e)});
   var ks=Object.keys(cat).sort(function(a,b){return cat[b]-cat[a]}),mx=ks.length?cat[ks[0]]:1;
   h+='<div class="panel"><div class="ph"><h2>Ausgaben nach Kategorie</h2><span class="sum">pro Monat</span></div><div class="bars">'
     +(ks.length?ks.map(function(k){return'<div class="b"><div class="l"><span>'+esc(k)+'</span><span class="num">'+eur(cat[k])+'</span></div><div class="t"><i style="width:'+(cat[k]/mx*100)+'%"></i></div></div>'}).join(""):'<p class="hint">Noch keine Ausgaben.</p>')
@@ -480,22 +482,25 @@ function renderOverview(){
 
 /* Verträge */
 function sortKey(x){if(x.t.open)return Infinity;return(x.t.auto?x.t.deadline:x.t.end).getTime()}
+function archChip(e){return'<span class="chip mute">Archiviert'+(e.cancelled?' · gekündigt':'')+'</span>'}
 function cardHtml(x){
-  var e=x.e,t=x.t,u=urg(t),id=esc(e.id);
+  var e=x.e,t=x.t,u=e.archived?null:urg(t),id=esc(e.id);
   var sub=[e.provider,e.cat].filter(Boolean).join(" · ");
   var bar='';
   if(u){var w=Math.max(4,Math.min(100,Math.round((1-u.d/180)*100)));bar='<div class="ub" aria-hidden="true"><i class="'+u.cls+'" style="width:'+w+'%"></i></div>'}
   else bar='<div class="ub" aria-hidden="true"><i style="width:0"></i></div>';
-  return'<button type="button" class="cc" data-act="open" data-id="'+id+'"><div class="r1">'+av(e)+'<div class="nm"><b>'+esc(e.name)+'</b><span>'+esc(sub||"–")+'</span></div><div class="pr"><b>'+eur(mo(e))+'</b><span>pro Monat</span></div></div>'+bar+'<div class="r3">'+chipFor(t,e)+'</div></button>';
+  return'<button type="button" class="cc'+(e.archived?' arch':'')+'" data-act="open" data-id="'+id+'"><div class="r1">'+av(e)+'<div class="nm"><b>'+esc(e.name)+'</b><span>'+esc(sub||"–")+'</span></div><div class="pr"><b>'+eur(mo(e))+'</b><span>pro Monat</span></div></div>'+bar+'<div class="r3">'+(e.archived?archChip(e):chipFor(t,e))+'</div></button>';
 }
 function renderContracts(){
   var el=$("p-vertraege");
   if(!loaded){el.innerHTML=loadingBox();return}
-  var all=entries.filter(function(e){return e.kind==="fixed"});
-  if(!all.length){el.innerHTML='<div class="panel empty"><h3>Noch keine Verträge</h3><p>Lege Strom, Internet, Versicherungen oder Abos an und halte Laufzeit, Kündigungsfrist und Zugangsdaten an einem Ort fest.</p><button type="button" class="btn primary" data-act="new" data-kind="fixed">Vertrag anlegen</button></div>';return}
+  var fixedAll=entries.filter(function(e){return e.kind==="fixed"});
+  var all=fixedAll.filter(function(e){return !e.archived}),arch=fixedAll.filter(function(e){return e.archived});
+  if(flt==="arch"&&!arch.length)flt="all";
+  if(!fixedAll.length){el.innerHTML='<div class="panel empty"><h3>Noch keine Verträge</h3><p>Lege Strom, Internet, Versicherungen oder Abos an und halte Laufzeit, Kündigungsfrist und Zugangsdaten an einem Ort fest.</p><button type="button" class="btn primary" data-act="new" data-kind="fixed">Vertrag anlegen</button></div>';return}
   var qEl=$("q"),needle=qEl?qEl.value.toLowerCase().trim():"";
   var cats={};all.forEach(function(e){if(e.cat)cats[e.cat]=1});
-  var rows=all.map(function(e){return{e:e,t:term(e)}}).filter(function(x){
+  var rows=(flt==="arch"?arch:all).map(function(e){return{e:e,t:term(e)}}).filter(function(x){
     if(needle&&[x.e.name,x.e.provider,x.e.cat,x.e.notes].join(" ").toLowerCase().indexOf(needle)<0)return false;
     if(flt==="soon"){var u=urg(x.t);return !!u&&u.d<=90}
     if(flt.indexOf("cat:")===0)return x.e.cat===flt.slice(4);
@@ -504,9 +509,10 @@ function renderContracts(){
   rows.sort(function(a,b){var d=sortKey(a)-sortKey(b);if(isNaN(d)||d===0)return String(a.e.name).localeCompare(String(b.e.name),"de");return d});
   var per=all.reduce(function(a,e){return a+mo(e)},0);
   var chips='<button type="button" class="fc" data-act="flt" data-v="all" aria-pressed="'+(flt==="all")+'">Alle</button><button type="button" class="fc" data-act="flt" data-v="soon" aria-pressed="'+(flt==="soon")+'">Bald fällig</button>'
-    +Object.keys(cats).sort().map(function(c){return'<button type="button" class="fc" data-act="flt" data-v="cat:'+esc(c)+'" aria-pressed="'+(flt==="cat:"+c)+'">'+esc(c)+'</button>'}).join("");
+    +Object.keys(cats).sort().map(function(c){return'<button type="button" class="fc" data-act="flt" data-v="cat:'+esc(c)+'" aria-pressed="'+(flt==="cat:"+c)+'">'+esc(c)+'</button>'}).join("")
+    +(arch.length?'<button type="button" class="fc" data-act="flt" data-v="arch" aria-pressed="'+(flt==="arch")+'">Archiv ('+arch.length+')</button>':'');
   var keep=document.activeElement&&document.activeElement.id==="q";
-  el.innerHTML='<div class="tb"><input id="q" type="search" placeholder="Verträge suchen" aria-label="Verträge durchsuchen" value="'+esc(qEl?qEl.value:"")+'"><p class="hint num">'+all.length+' Verträge · '+eur(per)+' pro Monat · '+eur(per*12)+' pro Jahr</p></div>'
+  el.innerHTML='<div class="tb"><input id="q" type="search" placeholder="Verträge suchen" aria-label="Verträge durchsuchen" value="'+esc(qEl?qEl.value:"")+'"><p class="hint num">'+(flt==="arch"?arch.length+' archivierte Verträge, nicht in den Summen':all.length+' Verträge · '+eur(per)+' pro Monat · '+eur(per*12)+' pro Jahr')+'</p></div>'
     +'<div class="chips" role="group" aria-label="Filter">'+chips+'</div>'
     +(rows.length?'<div class="cards">'+rows.map(cardHtml).join("")+'</div>':'<div class="panel empty"><p>Keine Treffer für diese Auswahl.</p></div>');
   if(keep){var n=$("q");n.focus();try{n.setSelectionRange(n.value.length,n.value.length)}catch(e){}}
@@ -535,9 +541,9 @@ function openSheet(id){
   var sub=[e.provider,e.cat].filter(Boolean).join(" · ");
   var sid=esc(e.id);
   $("sheetBody").innerHTML='<div class="sh-head">'+av(e)+'<div class="t"><h2 id="shTitle">'+esc(e.name)+'</h2><p>'+esc(sub||"–")+'</p></div><button type="button" class="x" data-act="close" aria-label="Schließen">×</button></div>'
-    +'<div class="sh-body"><div class="price"><b>'+eur(mo(e))+'</b><span>pro Monat</span></div><div>'+chipFor(t,e)+'</div>'
+    +'<div class="sh-body"><div class="price"><b>'+eur(mo(e))+'</b><span>pro Monat</span></div><div>'+(e.archived?archChip(e):chipFor(t,e))+'</div>'
     +(facts?'<dl class="facts" style="margin:0">'+facts+'</dl>':'')+(e.notes?'<p class="notes">'+esc(e.notes)+'</p>':'')+'</div>'
-    +'<div class="sh-foot"><button type="button" class="btn danger" data-act="del" data-id="'+sid+'" data-sheet="1">Löschen</button><button type="button" class="btn primary" data-act="edit" data-id="'+sid+'">Bearbeiten</button></div>';
+    +'<div class="sh-foot"><button type="button" class="btn danger" data-act="del" data-id="'+sid+'" data-sheet="1">Löschen</button>'+(e.kind==="fixed"?'<button type="button" class="btn" data-act="archive" data-id="'+sid+'">'+(e.archived?'Wiederherstellen':'Archivieren')+'</button>':'')+'<button type="button" class="btn primary" data-act="edit" data-id="'+sid+'">Bearbeiten</button></div>';
   var d=$("sheet");
   if(!d.open){if(d.showModal)d.showModal();else d.setAttribute("open","")}
 }
@@ -555,7 +561,7 @@ function renderBudget(){
   if(!loaded){el.innerHTML=loadingBox();return}
   var G=[["income","Einnahmen"],["fixed","Fixkosten"],["variable","Variable Ausgaben"]];
   el.innerHTML='<div class="cols">'+G.map(function(g){
-    var l=entries.filter(function(e){return e.kind===g[0]});
+    var l=act().filter(function(e){return e.kind===g[0]});
     return'<div class="panel"><div class="ph"><h2>'+g[1]+'</h2><span class="sum">'+eur(sumKind(g[0]))+' pro Monat</span></div>'
       +(l.length?l.map(rowHtml).join(""):'<p class="hint">Noch keine Einträge.</p>')
       +'<div style="margin-top:12px"><button type="button" class="btn sm" data-act="new" data-kind="'+g[0]+'">Hinzufügen</button></div></div>';
@@ -644,6 +650,7 @@ async function save(){
   var now=Date.now();
   d.updatedAt=now;d.createdAt=old&&old.createdAt?old.createdAt:now;
   if(old&&old.example)d.example=true;
+  if(old){["archived","cancelled","firstEnd"].forEach(function(k){if(old[k]!==undefined)d[k]=old[k]});if(d.firstEnd&&(d.start!==old.start||d.term!==old.term))delete d.firstEnd}
   var id=editingId||("e"+now.toString(36)+Math.random().toString(36).slice(2,6));
   $("save").disabled=true;
   try{await db.collection(COL).doc(id).set(d);$("dlg").close();toast("Gespeichert.")}
@@ -662,6 +669,14 @@ async function removeExamples(){
     for(i=0;i<rx.length;i++){await db.collection("readings").doc(rx[i].id).delete()}
     for(i=0;i<cx.length;i++){await db.collection("meterConfig").doc(cx[i]).delete()}
     toast("Beispiele entfernt.")}
+  catch(err){toast(writeErr(err))}
+}
+async function toggleArchive(id){
+  var e=entries.filter(function(x){return x.id===id})[0];if(!e||!db)return;
+  var d=Object.assign({},e);delete d.id;
+  if(d.archived){delete d.archived}else{d.archived=true}
+  d.updatedAt=Date.now();
+  try{await db.collection(COL).doc(id).set(d);closeSheet();toast(d.archived?"Ins Archiv verschoben.":"Wiederhergestellt.")}
   catch(err){toast(writeErr(err))}
 }
 function resetArm(){
@@ -897,6 +912,7 @@ document.addEventListener("click",function(ev){
   else if(act==="edit"){openForm(id)}
   else if(act==="open"){openSheet(id)}
   else if(act==="close"){closeSheet()}
+  else if(act==="archive"){toggleArchive(id)}
   else if(act==="closeform"){$("dlg").close()}
   else if(act==="flt"){flt=t.getAttribute("data-v");renderContracts()}
   else if(act==="rmex"){removeExamples()}
