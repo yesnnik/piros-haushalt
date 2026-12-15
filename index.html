@@ -129,6 +129,7 @@ main{padding-block:10px 40px}
   </nav>
   <div class="tools">
    <button type="button" class="btn" data-act="logout">Abmelden</button>
+   <button type="button" class="btn" data-act="undo" id="undoBtn" hidden>Rückgängig</button>
    <button type="button" class="btn primary" data-act="new">Neuer Eintrag</button>
   </div>
  </header>
@@ -306,6 +307,10 @@ legend{font:700 .92rem var(--f-head);padding:0 6px}
 @media (min-width:761px) and (max-width:1180px){.nav a{padding:8px 11px;gap:6px}}
 .tools .btn{white-space:nowrap}
 @media (max-width:520px){.c-rate{display:none}.tbl th,.tbl td{padding:8px 5px}.tbl th:first-child,.tbl td:first-child{padding-left:9px}.tbl th:last-child,.tbl td:last-child{padding-right:9px}.tbl{font-size:.78rem}.loanc{padding-inline:14px}.tbl th{font-size:.66rem;letter-spacing:.02em}}
+#contractFields.isloan .vo{display:none!important}
+.toast .tundo{font:inherit;font-weight:700;margin-left:14px;background:none;border:0;color:var(--accent);cursor:pointer;padding:0;text-decoration:underline}
+.toast{pointer-events:auto}
+#undoBtn{white-space:nowrap}
 </style>
 
 <dialog id="vdlg" aria-labelledby="vTitle"><div class="sh"><div class="sh-head"><div class="t"><h2 id="vTitle">Dokument</h2></div><button type="button" class="x" data-act="closev" aria-label="Schließen">×</button></div><div class="sh-body" id="vBody"></div><div class="sh-foot" id="vFoot"></div></div></dialog>
@@ -336,7 +341,7 @@ legend{font:700 .92rem var(--f-head);padding:0 6px}
   <div class="sh-body">
    <div class="fg">
     <label>Art
-     <select id="f-kind"><option value="fixed">Vertrag / Fixkosten</option><option value="variable">Variable Ausgabe</option><option value="income">Einnahme</option></select>
+     <select id="f-kind"><option value="fixed">Vertrag / Fixkosten</option><option value="loan">Kredit / Darlehen</option><option value="variable">Variable Ausgabe</option><option value="income">Einnahme</option></select>
     </label>
     <label>Bezeichnung<input id="f-name" required placeholder="z. B. Strom"></label>
    </div>
@@ -350,7 +355,7 @@ legend{font:700 .92rem var(--f-head);padding:0 6px}
     </label>
     <label>Kategorie<input id="f-cat" list="cats" placeholder="z. B. Energie"><datalist id="cats"></datalist></label>
    </div>
-   <label id="validRow" hidden>Neuer Betrag gilt ab<input id="f-valid" type="date"><span class="hint">Leer lassen heißt heute. Der alte Betrag bleibt im Verlauf erhalten.</span></label>
+   <label id="validRow" hidden>Neuer Betrag gilt ab<input id="f-valid" type="date"><span class="hint">Leer lassen heißt heute. Liegt das Datum in der Zukunft, gilt der neue Betrag erst ab dann, bis dahin bleibt alles beim Alten.</span></label>
    <label id="sinceRow" hidden>Seit wann (optional)<input id="f-since" type="date"><span class="hint">Damit der Rückblick weiß, ab wann es diesen Eintrag gibt.</span></label>
    <fieldset id="contractFields">
     <legend>Vertrag</legend>
@@ -359,28 +364,28 @@ legend{font:700 .92rem var(--f-head);padding:0 6px}
       <label>Anbieter<input id="f-provider" placeholder="z. B. Stadtwerke"></label>
       <label>Kunden- oder Vertragsnummer<input id="f-custno" autocomplete="off"></label>
      </div>
-     <div class="fg">
+     <div class="fg vo">
       <label>Benutzername / Login<input id="f-login" autocomplete="off"></label>
       <label>Passwort-Hinweis<input id="f-pw" autocomplete="off" placeholder="z. B. im Passwortmanager unter „Stadtwerke“"></label>
      </div>
-     <p class="hint">Bitte kein Passwort eintragen. Alle, die diese App öffnen dürfen, können den Inhalt lesen. Ein Hinweis, wo das Passwort liegt, reicht.</p>
+     <p class="hint vo">Bitte kein Passwort eintragen. Alle, die diese App öffnen dürfen, können den Inhalt lesen. Ein Hinweis, wo das Passwort liegt, reicht.</p>
      <div class="fg">
       <label>Vertragsbeginn<input id="f-start" type="date"></label>
-      <label>Mindestlaufzeit in Monaten<input id="f-term" type="number" min="0" step="1" inputmode="numeric" placeholder="leer = unbefristet"></label>
+      <label class="vo">Mindestlaufzeit in Monaten<input id="f-term" type="number" min="0" step="1" inputmode="numeric" placeholder="leer = unbefristet"></label>
      </div>
-     <div class="fg">
+     <div class="fg vo">
       <label class="chk"><input id="f-auto" type="checkbox"> Verlängert sich automatisch</label>
       <label>Verlängerung um Monate<input id="f-renew" type="number" min="1" step="1" inputmode="numeric" placeholder="z. B. 12"></label>
      </div>
-     <div class="fg">
+     <div class="fg vo">
       <label>Kündigungsfrist<input id="f-notice" type="number" min="0" step="1" inputmode="numeric" placeholder="z. B. 3"></label>
       <label>Einheit<select id="f-unit"><option value="m">Monate</option><option value="w">Wochen</option><option value="d">Tage</option></select></label>
      </div>
      <div class="fg">
       <label>Inhaber<input id="f-owner" list="owners" autocomplete="off" placeholder="z. B. Jannik"><datalist id="owners"></datalist></label>
-      <label>Abbuchung im Monat<select id="f-pay"><option value="0">automatisch (Vertragsbeginn)</option><option value="1">Januar</option><option value="2">Februar</option><option value="3">März</option><option value="4">April</option><option value="5">Mai</option><option value="6">Juni</option><option value="7">Juli</option><option value="8">August</option><option value="9">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Dezember</option></select></label>
+      <label class="vo">Abbuchung im Monat<select id="f-pay"><option value="0">automatisch (Vertragsbeginn)</option><option value="1">Januar</option><option value="2">Februar</option><option value="3">März</option><option value="4">April</option><option value="5">Mai</option><option value="6">Juni</option><option value="7">Juli</option><option value="8">August</option><option value="9">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Dezember</option></select></label>
      </div>
-     <label class="chk"><input id="f-loan" type="checkbox"> Das ist ein Kredit oder Darlehen</label>
+     <input id="f-loan" type="checkbox" hidden>
      <div id="loanFields" hidden>
       <div class="fg">
        <label>Darlehensbetrag (ursprünglich)<input id="f-lamount" inputmode="decimal" autocomplete="off" placeholder="z. B. 250000"></label>
@@ -399,7 +404,7 @@ legend{font:700 .92rem var(--f-head);padding:0 6px}
       <label>Sondertilgungen (geleistet oder geplant)<textarea id="f-lspec" rows="3" placeholder="Eine Zeile pro Zahlung, zum Beispiel:&#10;am 15.06.2025: 5000"></textarea></label>
       <p class="hint">Die Rate ist der Betrag oben, pro Monat. Ändert sich die Rate, trage den neuen Betrag oben ein und wähle bei „Neuer Betrag gilt ab“ das Datum. Mit Restschuld und Stand rechnet die App genauer als mit Darlehensbetrag und Vertragsbeginn.</p>
      </div>
-     <label>Preisverlauf<textarea id="f-prices" rows="3" placeholder="Eine Zeile pro Preis, zum Beispiel:&#10;ab 01.04.2025: 12,99&#10;ab 01.01.2026: 14,99"></textarea></label>
+     <label class="vo">Preisverlauf<textarea id="f-prices" rows="3" placeholder="Eine Zeile pro Preis, zum Beispiel:&#10;ab 01.04.2025: 12,99&#10;ab 01.01.2026: 14,99"></textarea></label>
      <div class="fg">
       <label>Kundenportal (Link)<input id="f-portal" inputmode="url" autocomplete="off" placeholder="https://…"></label>
       <label>Kontakt oder Kündigungsadresse<textarea id="f-contact" rows="3" placeholder="Anschrift, E-Mail oder Hotline"></textarea></label>
@@ -538,7 +543,30 @@ function chipFor(t,e){
   var rel=d===0?"heute":(d===1?"morgen":"in "+d+" Tagen");
   return'<span class="chip '+u.cls+'">Kündigen bis '+fmt(t.deadline)+' · '+rel+'</span>';
 }
-function toast(msg){var el=$("toast");el.textContent=msg;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.hidden=true},3800)}
+function toast(msg,undoable){var el=$("toast");el.textContent=msg;if(undoable&&undoStack.length){var b=document.createElement("button");b.type="button";b.className="tundo";b.setAttribute("data-act","undo");b.textContent="Rückgängig";el.appendChild(b)}el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.hidden=true},undoable?7000:3800)}
+var undoStack=[];
+function stripId(o){if(!o)return null;var c=Object.assign({},o);delete c.id;return c}
+function prevOf(col,id){
+  if(col===COL)return stripId(entries.filter(function(x){return x.id===id})[0]);
+  if(col==="readings")return stripId(readings.filter(function(x){return x.id===id})[0]);
+  if(col==="meterConfig")return cfgs[id]?Object.assign({},cfgs[id]):null;
+  if(col==="fileMeta")return stripId(fmeta.filter(function(x){return x.id===id})[0]);
+  return null;
+}
+function syncUndo(){var b=$("undoBtn");if(b)b.hidden=!undoStack.length}
+async function runOps(ops){for(var i=0;i<ops.length;i++){var o=ops[i],r=db.collection(o.col).doc(o.id);if(o.next)await r.set(o.next);else await r.delete()}}
+async function doWrite(label,ops){
+  await runOps(ops);
+  undoStack.push({label:label,ops:ops.map(function(o){return{col:o.col,id:o.id,next:o.prev}}).reverse()});
+  if(undoStack.length>30)undoStack.shift();
+  syncUndo();
+}
+async function undoLast(){
+  var u=undoStack.pop();syncUndo();
+  if(!u||!db){return}
+  try{await runOps(u.ops);toast("Rückgängig gemacht: "+u.label+".")}
+  catch(err){undoStack.push(u);syncUndo();toast(writeErr(err))}
+}
 function loadingBox(){return'<div class="panel empty"><p>'+esc(statusMsg)+'</p></div>'}
 
 function deadlineItems(){
@@ -642,6 +670,7 @@ function openSheet(id){
   var facts=
     fact("Betrag",iv>1?eur(e.amount)+" pro "+IU[iv]:"")+
     fact("Inhaber",e.owner)+
+    (function(){var n=pricePts(e).filter(function(x){return x.d>today()})[0];return n?fact("Geplante Änderung ab "+fmt(n.d),eur(n.a)+(iv>1?" pro "+IU[iv]:" pro Monat")):""})()+
     fact("Fällig im",(e.kind!=="income"&&iv>1)?MONTHS[payBase(e)]+(iv<12?", dann alle "+iv+" Monate":""):"")+
     fact("Kunden-/Vertragsnummer",e.custno,true)+
     fact("Benutzername",e.login,true)+
@@ -730,13 +759,20 @@ function route(){
 
 /* Formular */
 function val(id){return $(id).value.trim()}
-function updateKindUI(){$("contractFields").hidden=($("f-kind").value!=="fixed");$("groupRow").hidden=($("f-kind").value==="income");$("sinceRow").hidden=($("f-kind").value==="fixed");$("loanFields").hidden=!$("f-loan").checked;$("f-renew").disabled=!$("f-auto").checked}
+function fkind(){var v=$("f-kind").value;return v==="loan"?"fixed":v}
+function setLbl(id,t){var l=$(id).closest("label");if(l&&l.firstChild&&l.firstChild.nodeType===3)l.firstChild.nodeValue=t}
+function updateKindUI(){var ln=$("f-kind").value==="loan";$("f-loan").checked=ln;
+  $("contractFields").hidden=(fkind()!=="fixed");$("contractFields").classList.toggle("isloan",ln);$("groupRow").hidden=(fkind()==="income");$("sinceRow").hidden=(fkind()==="fixed");$("loanFields").hidden=!ln;
+  $("f-interval").closest("label").hidden=ln;
+  setLbl("f-amount",ln?"Monatliche Rate in Euro":"Betrag in Euro");setLbl("f-provider",ln?"Bank":"Anbieter");setLbl("f-custno",ln?"Darlehensnummer":"Kunden- oder Vertragsnummer");setLbl("f-start",ln?"Auszahlung oder Vertragsbeginn":"Vertragsbeginn");
+  $("contractFields").querySelector("legend").textContent=ln?"Kredit":"Vertrag";
+  $("f-provider").placeholder=ln?"z. B. DKB":"z. B. Stadtwerke";$("f-name").placeholder=ln?"z. B. Baufinanzierung":"z. B. Strom";$("f-renew").disabled=!$("f-auto").checked}
 function openForm(id,kind,group){
   closeSheet();
   editingId=id||null;
   var e=id?entries.filter(function(x){return x.id===id})[0]:null;
   $("dlgTitle").textContent=e?"Eintrag bearbeiten":"Neuer Eintrag";
-  $("f-kind").value=e?e.kind:(kind||(tab==="budget"?"variable":"fixed"));
+  $("f-kind").value=e?(e.loan?"loan":e.kind):(kind||(tab==="budget"?"variable":"fixed"));
   $("f-name").value=e?e.name||"":"";
   $("f-amount").value=e&&e.amount!=null?e.amount:"";
   $("f-interval").value=String(e&&e.interval?e.interval:1);
@@ -777,15 +813,15 @@ function openForm(id,kind,group){
   if(d.showModal)d.showModal();else d.setAttribute("open","");
 }
 function readForm(){
-  var k=$("f-kind").value;
-  var o={kind:k,name:val("f-name"),amount:parseFloat($("f-amount").value),interval:parseInt($("f-interval").value,10)||1,cat:val("f-cat"),notes:val("f-notes")};
+  var k=fkind(),ln=$("f-kind").value==="loan";
+  var o={kind:k,name:val("f-name"),amount:parseFloat($("f-amount").value),interval:ln?1:(parseInt($("f-interval").value,10)||1),cat:val("f-cat")||(ln?"Kredit":""),notes:val("f-notes")};
   if(k==="fixed"){
     o.provider=val("f-provider");o.custno=val("f-custno");o.login=val("f-login");o.pwhint=val("f-pw");
     o.start=$("f-start").value||"";o.term=parseInt($("f-term").value,10)||0;
     o.auto=$("f-auto").checked;o.renew=parseInt($("f-renew").value,10)||0;
     o.notice=parseInt($("f-notice").value,10)||0;o.noticeUnit=$("f-unit").value;
     o.owner=val("f-owner");o.payMonth=parseInt($("f-pay").value,10)||0;o.prices=parsePrices($("f-prices").value);
-    if($("f-loan").checked){o.loan=true;o.loanAmount=dnum($("f-lamount").value)||0;o.loanRate=dnum($("f-lrate").value)||0;o.loanRest=dnum($("f-lrest").value)||0;o.loanRestDate=$("f-lrestdate").value||"";o.loanFixEnd=$("f-lfix").value||"";o.loanNext=dnum($("f-lnext").value)||0;o.loanYearly=dnum($("f-lyear").value)||0;o.loanYearlyMonth=parseInt($("f-lyearm").value,10)||12;o.loanSpecials=parsePrices($("f-lspec").value)}
+    if(ln){o.loan=true;o.loanAmount=dnum($("f-lamount").value)||0;o.loanRate=dnum($("f-lrate").value)||0;o.loanRest=dnum($("f-lrest").value)||0;o.loanRestDate=$("f-lrestdate").value||"";o.loanFixEnd=$("f-lfix").value||"";o.loanNext=dnum($("f-lnext").value)||0;o.loanYearly=dnum($("f-lyear").value)||0;o.loanYearlyMonth=parseInt($("f-lyearm").value,10)||12;o.loanSpecials=parsePrices($("f-lspec").value)}
     var pt=val("f-portal");if(pt&&!/^https?:\/\//i.test(pt))pt="https://"+pt;o.portal=pt;o.contact=$("f-contact").value.trim();
   }
   if(k!=="fixed"&&$("f-since").value)o.start=$("f-since").value;
@@ -814,17 +850,17 @@ async function save(){
   if(pr.length)d.prices=pr;else delete d.prices;
   var id=editingId||("e"+now.toString(36)+Math.random().toString(36).slice(2,6));
   $("save").disabled=true;
-  try{await db.collection(COL).doc(id).set(d);$("dlg").close();toast("Gespeichert.")}
+  try{await doWrite(old?"Änderung an „"+(old.name||"Eintrag")+"“":"Neuer Eintrag „"+d.name+"“",[{col:COL,id:id,prev:stripId(old),next:d}]);$("dlg").close();toast("Gespeichert.",true)}
   catch(err){toast(writeErr(err))}
   $("save").disabled=false;
 }
 async function doDelete(id,col){
   if(!db)return;
   try{
-    var fl=(col&&col!==COL)?[]:filesOf(id);
-    await db.collection(col||COL).doc(id).delete();
-    for(var i=0;i<fl.length;i++){await db.collection("fileMeta").doc(fl[i].id).delete();await db.collection("fileData").doc(fl[i].id).delete()}
-    closeSheet();if($("dlg").open)$("dlg").close();toast("Gelöscht.")
+    var c=col||COL,fl=(c!==COL)?[]:filesOf(id),nm=prevOf(c,id),ops=[{col:c,id:id,prev:prevOf(c,id),next:null}];
+    for(var i=0;i<fl.length;i++){var dd=await db.collection("fileData").doc(fl[i].id).get();ops.push({col:"fileMeta",id:fl[i].id,prev:prevOf("fileMeta",fl[i].id),next:null});ops.push({col:"fileData",id:fl[i].id,prev:dd||null,next:null})}
+    await doWrite("Gelöscht"+(nm&&nm.name?": „"+nm.name+"“":""),ops);
+    closeSheet();if($("dlg").open)$("dlg").close();toast("Gelöscht.",true)
   }catch(err){toast(writeErr(err))}
 }
 async function removeExamples(){
@@ -842,7 +878,7 @@ async function toggleArchive(id){
   var d=Object.assign({},e);delete d.id;
   if(d.archived){delete d.archived;delete d.endedOn}else{d.archived=true;d.endedOn=iso(endOf(Object.assign({},e,{archived:true,updatedAt:Date.now()})))}
   d.updatedAt=Date.now();
-  try{await db.collection(COL).doc(id).set(d);closeSheet();toast(d.archived?"Ins Archiv verschoben.":"Wiederhergestellt.")}
+  try{await doWrite(d.archived?"Archivieren":"Wiederherstellen",[{col:COL,id:id,prev:stripId(e),next:d}]);closeSheet();toast(d.archived?"Ins Archiv verschoben.":"Wiederhergestellt.",true)}
   catch(err){toast(writeErr(err))}
 }
 /* Dokumente: Fotos und kleine PDFs in der Datenbank */
@@ -882,9 +918,8 @@ async function addDoc(file,entryId){
     }else{toast("Möglich sind Fotos und PDF-Dateien.");return}
     if(data.length>1000000){toast("Die Datei ist zu groß.");return}
     var id="f"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-    await db.collection("fileData").doc(id).set({data:data});
-    await db.collection("fileMeta").doc(id).set({entryId:entryId,name:name,type:data.slice(5,data.indexOf(";")),size:Math.round(data.length*0.75),createdAt:Date.now()});
-    toast("Dokument gespeichert.");
+    await doWrite("Dokument hinzugefügt",[{col:"fileData",id:id,prev:null,next:{data:data}},{col:"fileMeta",id:id,prev:null,next:{entryId:entryId,name:name,type:data.slice(5,data.indexOf(";")),size:Math.round(data.length*0.75),createdAt:Date.now()}}]);
+    toast("Dokument gespeichert.",true);
   }catch(err){toast(err&&err.message==="img"?"Das Bild konnte nicht gelesen werden.":writeErr(err))}
 }
 async function openDoc(id){
@@ -903,7 +938,7 @@ async function openDoc(id){
 }
 async function deleteDoc(id){
   if(!db)return;
-  try{await db.collection("fileMeta").doc(id).delete();await db.collection("fileData").doc(id).delete();toast("Dokument gelöscht.")}
+  try{var dd=await db.collection("fileData").doc(id).get();await doWrite("Dokument gelöscht",[{col:"fileMeta",id:id,prev:prevOf("fileMeta",id),next:null},{col:"fileData",id:id,prev:dd||null,next:null}]);toast("Dokument gelöscht.",true)}
   catch(err){toast(writeErr(err))}
 }
 /* Preisverlauf, Zahlungsplan, Inhaber */
@@ -928,8 +963,8 @@ function monthPlan(){
   var t=today(),out=[],i;
   for(i=0;i<12;i++){var d=new Date(t.getFullYear(),t.getMonth()+i,1);out.push({m:d.getMonth(),y:d.getFullYear(),base:0,extra:0})}
   act().filter(function(e){return e.kind!=="income"}).forEach(function(e){
-    var iv=Number(e.interval)||1,amt=Number(e.amount)||0;
-    out.forEach(function(o){if(iv===1)o.base+=amt;else if(paysIn(e,o.m))o.extra+=amt});
+    var iv=Number(e.interval)||1;
+    out.forEach(function(o){var amt=amountAt(e,new Date(o.y,o.m,15));if(iv===1)o.base+=amt;else if(paysIn(e,o.m))o.extra+=amt});
   });
   return out;
 }
@@ -1017,12 +1052,14 @@ async function saveQuick(){
   if(!jobs.length){toast("Trage mindestens einen Zählerstand ein.");return}
   $("qsave").disabled=true;
   try{
+    var qops=[];
     for(var i=0;i<jobs.length;i++){
       var j=jobs[i],same=mReadings(j.m).filter(function(x){return iso(x.d)===date})[0];
       var id=same?same.id:("r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
-      await db.collection("readings").doc(id).set({meter:j.m,date:date,value:j.v,note:"",createdAt:Date.now(),updatedAt:Date.now()});
+      qops.push({col:"readings",id:id,prev:same?prevOf("readings",id):null,next:{meter:j.m,date:date,value:j.v,note:"",createdAt:Date.now(),updatedAt:Date.now()}});
     }
-    $("qdlg").close();toast(jobs.length===1?"Zählerstand gespeichert.":jobs.length+" Zählerstände gespeichert.");
+    await doWrite(jobs.length===1?"Zählerstand":"Zählerstände",qops);
+    $("qdlg").close();toast(jobs.length===1?"Zählerstand gespeichert.":jobs.length+" Zählerstände gespeichert.",true);
   }catch(err){toast(writeErr(err))}
   $("qsave").disabled=false;
 }
@@ -1096,6 +1133,7 @@ function loanPanel(){
 /* Verlauf und Rückblick */
 var bview="now",ryear=null,lview={},lscen={};
 function pricePts(e){return(e.prices||[]).filter(function(x){return x&&pd(x.from)&&isFinite(Number(x.amount))}).map(function(x){return{d:pd(x.from),a:Number(x.amount)}}).sort(function(a,b){return a.d-b.d})}
+function currentAmount(e){var p=pricePts(e),t=today(),a=null,i;for(i=0;i<p.length;i++){if(p[i].d<=t)a=p[i].a;else break}return a}
 function amountAt(e,d){var p=pricePts(e);if(!p.length)return Number(e.amount)||0;var a=p[0].a,i;for(i=0;i<p.length;i++){if(p[i].d<=d)a=p[i].a;else break}return a}
 function dayOf(ms){var c=new Date(ms);return new Date(c.getFullYear(),c.getMonth(),c.getDate())}
 function startOf(e){var s0=pd(e.start);if(s0)return s0;var p=pricePts(e);if(p.length)return p[0].d;return e.createdAt?dayOf(e.createdAt):null}
@@ -1255,7 +1293,7 @@ function renderLoans(){
 function saveEntryPatch(id,fn){
   var e=entries.filter(function(x){return x.id===id})[0];if(!e||!db)return Promise.resolve();
   var d=Object.assign({},e);delete d.id;fn(d);d.updatedAt=Date.now();
-  return db.collection(COL).doc(id).set(d).then(function(){toast("Gespeichert.")},function(err){toast(writeErr(err))});
+  return doWrite("Änderung",[{col:COL,id:id,prev:stripId(e),next:d}]).then(function(){toast("Gespeichert.",true)},function(err){toast(writeErr(err))});
 }
 function addSpecial(id){
   var q=function(c){return document.querySelector(c+'[data-id="'+CSS.escape(id)+'"]')};
@@ -1483,9 +1521,9 @@ async function saveReading(){
   var old=editingR?readings.filter(function(x){return x.id===editingR})[0]:null;
   $("rsave").disabled=true;
   try{
-    await db.collection("readings").doc(id).set({meter:m,date:date,value:v,note:val("r-note"),createdAt:old&&old.createdAt?old.createdAt:Date.now(),updatedAt:Date.now()});
+    await doWrite("Zählerstand",[{col:"readings",id:id,prev:old?prevOf("readings",id):null,next:{meter:m,date:date,value:v,note:val("r-note"),createdAt:old&&old.createdAt?old.createdAt:Date.now(),updatedAt:Date.now()}}]);
     $("rdlg").close();meter=m;
-    toast(prev&&v<prev.v?"Gespeichert. Der Stand ist niedriger als der davor, ich werte das als Zählertausch.":"Gespeichert.");
+    toast(prev&&v<prev.v?"Gespeichert. Der Stand ist niedriger als der davor, ich werte das als Zählertausch.":"Gespeichert.",true);
   }catch(err){toast(writeErr(err))}
   $("rsave").disabled=false;
 }
@@ -1502,8 +1540,8 @@ async function saveCfg(){
   if(!db){toast("Speichern ist hier nicht verfügbar.");return}
   $("csave").disabled=true;
   try{
-    await db.collection("meterConfig").doc(meter).set({unit:$("c-unit").value,price:parseFloat($("c-price").value)||0,base:parseFloat($("c-base").value)||0,prepay:parseFloat($("c-prepay").value)||0,updatedAt:Date.now()});
-    $("cdlg").close();toast("Gespeichert.");
+    await doWrite("Tarif",[{col:"meterConfig",id:meter,prev:prevOf("meterConfig",meter),next:{unit:$("c-unit").value,price:parseFloat($("c-price").value)||0,base:parseFloat($("c-base").value)||0,prepay:parseFloat($("c-prepay").value)||0,updatedAt:Date.now()}}]);
+    $("cdlg").close();toast("Gespeichert.",true);
   }catch(err){toast(writeErr(err))}
   $("csave").disabled=false;
 }
@@ -1515,9 +1553,10 @@ document.addEventListener("click",function(ev){
   if(ev.target.tagName==="DIALOG"){ev.target.close();return}
   if(!t)return;
   var act=t.getAttribute("data-act"),id=t.getAttribute("data-id");
-  if(act==="new"){openForm(null,t.getAttribute("data-kind"),t.getAttribute("data-group"));if(t.getAttribute("data-loan")){$("f-kind").value="fixed";$("f-loan").checked=true;updateKindUI()}}
+  if(act==="new"){openForm(null,t.getAttribute("data-kind"),t.getAttribute("data-group"));if(t.getAttribute("data-loan")){$("f-kind").value="loan";updateKindUI()}}
   else if(act==="edit"){openForm(id)}
   else if(act==="open"){openSheet(id)}
+  else if(act==="undo"){undoLast()}
   else if(act==="bview"){bview=t.getAttribute("data-v");renderBudget()}
   else if(act==="ryear"){ryear=parseInt(t.getAttribute("data-v"),10);renderBudget()}
   else if(act==="lview"){lview[id]=t.getAttribute("data-v");renderLoans()}
@@ -1569,7 +1608,7 @@ document.addEventListener("input",function(ev){if(ev.target&&ev.target.id==="q")
 document.addEventListener("change",function(ev){if(ev.target&&ev.target.id==="imp-file"){importJson(ev.target.files[0]);ev.target.value=""}});
 $("f-kind").addEventListener("change",function(){var k=$("f-kind").value;if(k==="variable")$("f-group").value="variabel";else if($("f-group").value==="variabel")$("f-group").value="haus";updateKindUI()});
 $("f-group").addEventListener("change",function(){if($("f-group").value==="variabel")$("f-kind").value="variable";else if($("f-kind").value==="variable")$("f-kind").value="fixed";updateKindUI()});
-$("f-loan").addEventListener("change",updateKindUI);
+
 $("f-amount").addEventListener("input",function(){$("validRow").hidden=!(editingId&&origAmount!==null&&Number($("f-amount").value)!==origAmount)});
 $("qform").addEventListener("submit",function(ev){ev.preventDefault();saveQuick()});
 ["k-name","k-addr","k-date"].forEach(function(i){$(i).addEventListener("input",function(){
@@ -1619,6 +1658,7 @@ async function init(){
     if(snap.metadata.fromCache&&snap.empty){return}
     clearTimeout(timer);loaded=true;
     entries=snap.docs.map(function(d){var o=Object.assign({},d.data());o.id=d.id;return o});
+    entries.forEach(function(e){var c=currentAmount(e);if(c!==null)e.amount=c});
     renderAll();
   },function(err){
     clearTimeout(timer);
