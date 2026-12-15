@@ -331,6 +331,11 @@ legend{font:700 .92rem var(--f-head);padding:0 6px}
 .icopt{height:46px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;font:inherit;font-size:.82rem;font-weight:600}
 .icopt svg{width:22px;height:22px}.icopt.wide{grid-column:span 2;padding:0 8px}
 .icopt[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-fg)}
+.bvhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.grow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.grow .gname{flex:1;min-width:0}
+.gbtns{display:flex;gap:4px;flex:none}
+.gbtns .btn[disabled]{opacity:.35;cursor:default}
 </style>
 
 <dialog id="vdlg" aria-labelledby="vTitle"><div class="sh"><div class="sh-head"><div class="t"><h2 id="vTitle">Dokument</h2></div><button type="button" class="x" data-act="closev" aria-label="Schließen">×</button></div><div class="sh-body" id="vBody"></div><div class="sh-foot" id="vFoot"></div></div></dialog>
@@ -367,7 +372,7 @@ legend{font:700 .92rem var(--f-head);padding:0 6px}
    </div>
    <div id="iconRow" class="icrow"><span class="lab">Symbol</span><div class="icline"><button type="button" class="icbtn" id="icBtn" data-act="icpick" aria-label="Symbol wählen"></button><span class="hint" id="icHint"></span><button type="button" class="btn sm" data-act="icpick">Ändern</button></div><div id="icGrid" class="icgrid" hidden></div><input type="file" id="f-iconfile" accept="image/*" hidden></div>
    <label id="groupRow">Bereich
-    <select id="f-group"><option value="haus">Haus, Versicherungen, Versorger</option><option value="kinder">Kinder</option><option value="auto">Auto</option><option value="variabel">Variable Ausgaben</option><option value="sonstiges">Sonstiges</option></select>
+    <select id="f-group"></select>
    </label>
    <div class="fg">
     <label>Betrag in Euro<input id="f-amount" inputmode="decimal" autocomplete="off" placeholder="z. B. 120 oder 12,50"></label>
@@ -383,6 +388,7 @@ legend{font:700 .92rem var(--f-head);padding:0 6px}
    <fieldset id="contractFields">
     <details id="cDetails"><summary id="cSum">Vertragsdetails (optional)</summary>
     <div class="fgc">
+     <p class="hint">Sobald hier etwas steht, zum Beispiel Anbieter oder Vertragsbeginn, erscheint der Eintrag auch im Reiter Verträge. Ohne Angaben bleibt er eine reine Fixkost im Budget.</p>
      <div class="fg">
       <label>Anbieter<input id="f-provider" placeholder="z. B. Stadtwerke"></label>
       <label>Kunden- oder Vertragsnummer<input id="f-custno" autocomplete="off"></label>
@@ -441,6 +447,12 @@ legend{font:700 .92rem var(--f-head);padding:0 6px}
   </div>
  </form>
 </dialog>
+
+<dialog id="gdlg" aria-labelledby="gTitle"><div class="sh">
+ <div class="sh-head"><div class="t"><h2 id="gTitle">Bereiche bearbeiten</h2></div><button type="button" class="x" data-act="gclose" aria-label="Schließen">×</button></div>
+ <div class="sh-body"><p class="hint">Benenne Bereiche um, ändere ihr Symbol, sortiere sie mit den Pfeilen oder lege neue an. Einträge aus einem gelöschten Bereich landen unter „Sonstiges“. „Einnahmen“ und „Sonstiges“ bleiben immer bestehen.</p><div id="gList"></div><div><button type="button" class="btn sm" data-act="gadd">Bereich hinzufügen</button></div></div>
+ <div class="sh-foot"><p id="g-err" class="ferr" role="alert" hidden></p><button type="button" class="btn" data-act="gclose">Abbrechen</button><button type="button" class="btn primary" data-act="gsave">Speichern</button></div>
+</div></dialog>
 
 <dialog id="rdlg" aria-labelledby="rTitle">
  <form id="rform" class="sh">
@@ -666,6 +678,7 @@ function prevOf(col,id){
   if(col===COL)return stripId(entries.filter(function(x){return x.id===id})[0]);
   if(col==="readings")return stripId(readings.filter(function(x){return x.id===id})[0]);
   if(col==="meterConfig")return cfgs[id]?Object.assign({},cfgs[id]):null;
+  if(col==="settings")return gcfg?{list:gcfg}:null;
   if(col==="fileMeta")return stripId(fmeta.filter(function(x){return x.id===id})[0]);
   return null;
 }
@@ -735,6 +748,10 @@ function renderOverview(){
 }
 
 /* Verträge */
+function isContract(e){
+  if(e.kind!=="fixed"||e.loan)return false;
+  return !!(e.provider||e.custno||e.login||e.pwhint||pd(e.start)||Number(e.term)>0||Number(e.notice)>0||e.auto||e.portal||e.contact||filesOf(e.id).length);
+}
 function sortKey(x){if(x.t.open)return Infinity;return(x.t.auto?x.t.deadline:x.t.end).getTime()}
 function archChip(e){return'<span class="chip mute">Archiviert'+(e.cancelled?' · gekündigt':'')+'</span>'}
 function cardHtml(x){
@@ -748,10 +765,10 @@ function cardHtml(x){
 function renderContracts(){
   var el=$("p-vertraege");
   if(!loaded){el.innerHTML=loadingBox();return}
-  var fixedAll=entries.filter(function(e){return e.kind==="fixed"});
+  var fixedAll=entries.filter(isContract);
   var all=fixedAll.filter(function(e){return !e.archived}),arch=fixedAll.filter(function(e){return e.archived});
   if(flt==="arch"&&!arch.length)flt="all";
-  if(!fixedAll.length){el.innerHTML='<div class="panel empty"><h3>Noch keine Verträge</h3><p>Lege Strom, Internet, Versicherungen oder Abos an und halte Laufzeit, Kündigungsfrist und Zugangsdaten an einem Ort fest.</p><button type="button" class="btn primary" data-act="new" data-kind="fixed">Vertrag anlegen</button></div>';return}
+  if(!fixedAll.length){el.innerHTML='<div class="panel empty"><h3>Noch keine Verträge</h3><p>Lege Strom, Internet, Versicherungen oder Abos an und halte Laufzeit, Kündigungsfrist und Zugangsdaten an einem Ort fest. Fixkosten ohne Vertragsdaten, zum Beispiel Kfz-Steuer oder Kita, stehen nur im Budget.</p><button type="button" class="btn primary" data-act="new" data-kind="fixed">Vertrag anlegen</button></div>';return}
   var qEl=$("q"),needle=qEl?qEl.value.toLowerCase().trim():"";
   var cats={};all.forEach(function(e){if(e.cat)cats[e.cat]=1});
   var rows=(flt==="arch"?arch:all).map(function(e){return{e:e,t:term(e)}}).filter(function(x){
@@ -906,7 +923,7 @@ function openForm(id,kind,group){
   $("f-unit").value=e&&e.noticeUnit?e.noticeUnit:"m";
   $("f-notes").value=e?e.notes||"":"";
   $("f-del").hidden=!e;if(e)$("f-del").setAttribute("data-id",id);
-  $("f-group").value=e?(groupOf(e)==="einnahmen"?"haus":groupOf(e)):(group&&group!=="einnahmen"?group:"haus");
+  setGroup(e?(groupOf(e)==="einnahmen"?defGroup():groupOf(e)):(group&&group!=="einnahmen"?group:defGroup()));
   if(!e&&group==="variabel")$("f-kind").value="variable";
   $("f-loan").checked=!!(e&&e.loan);
   $("f-lamount").value=e&&e.loanAmount?String(e.loanAmount).replace(".",","):"";
@@ -919,7 +936,7 @@ function openForm(id,kind,group){
   $("f-lyearm").value=String(e&&e.loanYearlyMonth?e.loanYearlyMonth:12);
   $("f-lspec").value=e?specText(e.loanSpecials):"";
   $("f-since").value=e&&e.kind!=="fixed"?e.start||"":"";
-  $("cDetails").open=!!(e&&(e.loan||e.provider||e.custno||e.login||e.pwhint||e.start||e.term||e.notice||e.portal||e.contact||e.auto));
+  $("cDetails").open=(!e&&tab==="vertraege")||!!(e&&(e.loan||e.provider||e.custno||e.login||e.pwhint||e.start||e.term||e.notice||e.portal||e.contact||e.auto));
   formIcon={key:e&&e.icon&&ICONS[e.icon]?e.icon:"",img:e&&e.iconImg?e.iconImg:""};$("icGrid").hidden=true;
   $("f-valid").value="";origAmount=e?Number(e.amount):null;$("validRow").hidden=true;
   $("f-owner").value=e?e.owner||"":"";
@@ -1115,7 +1132,7 @@ function ownerPanel(){
   act().filter(function(e){return e.kind==="fixed"}).forEach(function(e){var o=e.owner||"";if(o)n++;var k=o||"Ohne Angabe";sums[k]=(sums[k]||0)+mo(e)});
   if(!n)return"";
   var ks=Object.keys(sums).sort(function(a,b){return sums[b]-sums[a]}),mx=sums[ks[0]]||1;
-  return'<div class="panel"><div class="ph"><h2>Verträge nach Inhaber</h2><span class="sum">pro Monat</span></div><div class="bars">'
+  return'<div class="panel"><div class="ph"><h2>Fixkosten nach Inhaber</h2><span class="sum">pro Monat</span></div><div class="bars">'
     +ks.map(function(k){return'<div class="b"><div class="l"><span>'+esc(k)+'</span><span class="num">'+eur(sums[k])+'</span></div><div class="t"><i style="width:'+(sums[k]/mx*100)+'%"></i></div></div>'}).join("")+'</div></div>';
 }
 function priceHtml(e){
@@ -1209,19 +1226,36 @@ function openKdl(id){
   var d=$("kdlg");if(d.showModal)d.showModal();else d.setAttribute("open","");
 }
 /* Bereiche im Budget */
-var GROUPS=[{k:"einnahmen",t:"Einnahmen"},{k:"haus",t:"Haus, Versicherungen, Versorger"},{k:"kinder",t:"Kinder"},{k:"auto",t:"Auto"},{k:"variabel",t:"Variable Ausgaben"},{k:"sonstiges",t:"Sonstiges"}];
-function groupTitle(k){return GROUPS.filter(function(g){return g.k===k})[0].t}
+var DEF_GROUPS=[{k:"einnahmen",t:"Einnahmen",i:"briefcase"},{k:"haus",t:"Haus, Versicherungen, Versorger",i:"home"},{k:"kinder",t:"Kinder",i:"smile"},{k:"auto",t:"Auto",i:"car"},{k:"variabel",t:"Variable Ausgaben",i:"cart"},{k:"sonstiges",t:"Sonstiges",i:"tag"}];
+var GROUPS=DEF_GROUPS.slice(),gcfg=null,gDraft=[],gOpenIcon=-1;
+function hasGroup(k){return GROUPS.some(function(g){return g.k===k})}
+function groupTitle(k){var g=GROUPS.filter(function(x){return x.k===k})[0];return g?g.t:"Sonstiges"}
+function applyGroups(list){
+  var out=[];
+  if(Array.isArray(list)){list.forEach(function(g){if(g&&g.k&&g.t&&!out.some(function(o){return o.k===g.k}))out.push({k:String(g.k),t:String(g.t).slice(0,60),i:ICONS[g.i]?g.i:"tag"})})}
+  if(!out.length)out=DEF_GROUPS.map(function(g){return Object.assign({},g)});
+  ["einnahmen","sonstiges"].forEach(function(k){if(!out.some(function(g){return g.k===k})){var d=DEF_GROUPS.filter(function(g){return g.k===k})[0];if(k==="einnahmen")out.unshift(Object.assign({},d));else out.push(Object.assign({},d))}});
+  GROUPS=out;GICON={};GROUPS.forEach(function(g){GICON[g.k]=g.i});
+  var sel=$("f-group");if(sel){var cur=sel.value;sel.innerHTML=GROUPS.filter(function(g){return g.k!=="einnahmen"}).map(function(g){return'<option value="'+esc(g.k)+'">'+esc(g.t)+'</option>'}).join("");setGroup(cur)}
+}
+function setGroup(v){var sel=$("f-group");if(Array.prototype.some.call(sel.options,function(o){return o.value===v}))sel.value=v;else if(!sel.value&&sel.options.length)sel.selectedIndex=0}
+function defGroup(){return hasGroup("haus")?"haus":(GROUPS.filter(function(g){return g.k!=="einnahmen"})[0]||{k:"sonstiges"}).k}
 function groupOf(e){
   if(e.kind==="income")return"einnahmen";
-  if(e.group&&GROUPS.some(function(g){return g.k===e.group}))return e.group;
-  if(e.kind==="variable")return"variabel";
-  var t=[e.name,e.cat,e.provider].join(" ").toLowerCase();
-  if(/kfz|\bauto\b|pkw|fahrzeug|tank|werkstatt|mobilität|adac/.test(t))return"auto";
-  if(/kind|kita|schule|hort|betreuung|verein|musikschule/.test(t))return"kinder";
-  if(e.loan||/versicherung|strom|gas|wasser|miete|internet|energie|wohnen|kommunikation|mobilfunk/.test(t))return"haus";
-  return"sonstiges";
+  if(e.group&&hasGroup(e.group))return e.group;
+  var r;
+  if(e.kind==="variable")r="variabel";
+  else{
+    var t=[e.name,e.cat,e.provider].join(" ").toLowerCase();
+    if(/kfz|\bauto\b|pkw|fahrzeug|tank|werkstatt|mobilität|adac/.test(t))r="auto";
+    else if(/kind|kita|schule|hort|betreuung|verein|musikschule/.test(t))r="kinder";
+    else if(e.loan||/versicherung|strom|gas|wasser|miete|internet|energie|wohnen|kommunikation|mobilfunk/.test(t))r="haus";
+    else r="sonstiges";
+  }
+  return hasGroup(r)?r:"sonstiges";
 }
 function groupSum(k){return act().filter(function(e){return groupOf(e)===k}).reduce(function(a,e){return a+mo(e)},0)}
+applyGroups(null);
 
 /* Kredite */
 function mBetween(a,b){var m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();if(b.getDate()<a.getDate())m--;return Math.max(m,0)}
@@ -1278,7 +1312,7 @@ function yearOf(e,y){
   return{sum:sum,n:n};
 }
 function reviewYears(){var ty=today().getFullYear(),mn=ty;entries.forEach(function(e){var s0=startOf(e);if(s0&&s0.getFullYear()<mn)mn=s0.getFullYear()});mn=Math.max(mn,ty-30);var o=[],y;for(y=mn;y<=ty;y++)o.push(y);return o}
-function bviewSeg(){return'<div class="seg" role="group" aria-label="Ansicht" style="margin-bottom:14px"><button type="button" class="fc" data-act="bview" data-v="now" aria-pressed="'+(bview==="now")+'">Aktuell</button><button type="button" class="fc" data-act="bview" data-v="review" aria-pressed="'+(bview==="review")+'">Rückblick</button></div>'}
+function bviewSeg(){return'<div class="bvhead"><div class="seg" role="group" aria-label="Ansicht"><button type="button" class="fc" data-act="bview" data-v="now" aria-pressed="'+(bview==="now")+'">Aktuell</button><button type="button" class="fc" data-act="bview" data-v="review" aria-pressed="'+(bview==="review")+'">Rückblick</button></div><button type="button" class="btn sm" data-act="gedit">Bereiche bearbeiten</button></div>'}
 function yearTotals(y){var i=0,o=0;entries.forEach(function(e){var v=yearOf(e,y).sum;if(e.kind==="income")i+=v;else o+=v});return{i:i,o:o}}
 function reviewHtml(){
   var yrs=reviewYears(),cy=today().getFullYear(),y=(ryear&&yrs.indexOf(ryear)>=0)?ryear:cy;
@@ -1431,6 +1465,27 @@ document.addEventListener("input",function(ev){
     lscen[id]=t.value;if(e&&box)box.innerHTML=scenHtml(e,dnum(t.value));
   }
 });
+function openGroups(){
+  gDraft=GROUPS.map(function(g){return{k:g.k,t:g.t,i:g.i}});gOpenIcon=-1;$("g-err").hidden=true;renderGList();
+  var d=$("gdlg");if(d.showModal)d.showModal();else d.setAttribute("open","");
+}
+function renderGList(){
+  var prot={einnahmen:1,sonstiges:1};
+  $("gList").innerHTML=gDraft.map(function(g,i){
+    var n=entries.filter(function(e){return groupOf(e)===g.k}).length;
+    var row='<div class="grow"><button type="button" class="icbtn" data-act="gicon" data-i="'+i+'" aria-label="Symbol ändern">'+icoSvg(g.i)+'</button><input class="gname" data-i="'+i+'" value="'+esc(g.t)+'" maxlength="60" aria-label="Name des Bereichs"><span class="gbtns"><button type="button" class="btn sm" data-act="gup" data-i="'+i+'" aria-label="Nach oben"'+(i===0?' disabled':'')+'>↑</button><button type="button" class="btn sm" data-act="gdown" data-i="'+i+'" aria-label="Nach unten"'+(i===gDraft.length-1?' disabled':'')+'>↓</button>'+(prot[g.k]?'':'<button type="button" class="btn sm danger" data-act="gdel" data-i="'+i+'" aria-label="Bereich löschen">Löschen</button>')+'</span></div>';
+    if(gOpenIcon===i)row+='<div class="icgrid" style="margin:-2px 0 10px">'+Object.keys(ICONS).map(function(k2){return'<button type="button" class="icopt" data-act="gseticon" data-i="'+i+'" data-k="'+k2+'" title="'+esc(ICONS[k2][0])+'" aria-label="'+esc(ICONS[k2][0])+'" aria-pressed="'+(g.i===k2)+'">'+icoSvg(k2)+'</button>'}).join("")+'</div>';
+    return row;
+  }).join("");
+}
+function saveGroups(){
+  var names=gDraft.map(function(g){return String(g.t||"").trim()});
+  if(names.some(function(n){return!n})){var e=$("g-err");e.textContent="Jeder Bereich braucht einen Namen.";e.hidden=false;return}
+  var list=gDraft.map(function(g,i){return{k:g.k,t:names[i],i:g.i}});
+  var same=JSON.stringify(list)===JSON.stringify(GROUPS.map(function(g){return{k:g.k,t:g.t,i:g.i}}));
+  if(same){$("gdlg").close();return}
+  doWrite("Bereiche geändert",[{col:"settings",id:"groups",prev:gcfg?{list:gcfg}:null,next:{list:list}}]).then(function(){$("gdlg").close();toast("Bereiche gespeichert.",true)},function(err){var e=$("g-err");e.textContent=writeErr(err);e.hidden=false});
+}
 function resetArm(){
   clearTimeout(armTimer);
   if(armed&&armed.isConnected)armed.textContent=armed.getAttribute("data-label")||"Löschen";
@@ -1471,6 +1526,7 @@ async function importJson(file){
     }
     var mc=j.meterConfig||{};
     for(var key in mc){if(mc[key]&&!mc[key].example){await db.collection("meterConfig").doc(key).set(mc[key]);n++}}
+    if(j.settings&&j.settings.groups&&Array.isArray(j.settings.groups.list)){await db.collection("settings").doc("groups").set(j.settings.groups);n++}
     toast(n+" Einträge eingespielt.");
   }catch(e){toast("Die Datei konnte nicht gelesen werden.")}
 }
@@ -1485,7 +1541,7 @@ async function exportJson(){
       if(d&&d.data)files.push(Object.assign({},fmeta[i],{data:d.data}));
     }
   }catch(e){toast("Die Dokumente konnten nicht alle geladen werden. Bitte noch einmal versuchen.");return}
-  saveFile("piros-haushalt-"+stamp()+".json",JSON.stringify({app:"Piros Haushalt und mehr",exportedAt:new Date().toISOString(),entries:list,readings:rl,meterConfig:cfgs,files:files}));
+  saveFile("piros-haushalt-"+stamp()+".json",JSON.stringify({app:"Piros Haushalt und mehr",exportedAt:new Date().toISOString(),entries:list,readings:rl,meterConfig:cfgs,settings:(gcfg?{groups:{list:gcfg}}:{}),files:files}));
 }
 function exportReadings(){
   var head=["Zähler","Datum","Zählerstand","Einheit","Notiz"],rows=[];
@@ -1679,6 +1735,14 @@ document.addEventListener("click",function(ev){
   else if(act==="edit"){openForm(id)}
   else if(act==="open"){openSheet(id)}
   else if(act==="undo"){undoLast()}
+  else if(act==="gedit"){openGroups()}
+  else if(act==="gclose"){$("gdlg").close()}
+  else if(act==="gadd"){gDraft.push({k:"g"+Date.now().toString(36),t:"Neuer Bereich",i:"tag"});gOpenIcon=-1;renderGList();var inp=$("gList").querySelectorAll(".gname");if(inp.length){inp[inp.length-1].focus();inp[inp.length-1].select()}}
+  else if(act==="gup"||act==="gdown"){var gi=parseInt(t.getAttribute("data-i"),10),gj=act==="gup"?gi-1:gi+1;if(gj>=0&&gj<gDraft.length){var tmp=gDraft[gi];gDraft[gi]=gDraft[gj];gDraft[gj]=tmp;gOpenIcon=-1;renderGList()}}
+  else if(act==="gdel"){gDraft.splice(parseInt(t.getAttribute("data-i"),10),1);gOpenIcon=-1;renderGList()}
+  else if(act==="gicon"){var gx=parseInt(t.getAttribute("data-i"),10);gOpenIcon=(gOpenIcon===gx?-1:gx);renderGList()}
+  else if(act==="gseticon"){gDraft[parseInt(t.getAttribute("data-i"),10)].i=t.getAttribute("data-k");gOpenIcon=-1;renderGList()}
+  else if(act==="gsave"){saveGroups()}
   else if(act==="icpick"){$("icGrid").hidden=!$("icGrid").hidden}
   else if(act==="icset"){formIcon={key:t.getAttribute("data-k"),img:""};updateIconUI();$("icGrid").hidden=true}
   else if(act==="icauto"){formIcon={key:"",img:""};updateIconUI();$("icGrid").hidden=true}
@@ -1732,8 +1796,9 @@ document.addEventListener("click",function(ev){
 });
 document.addEventListener("input",function(ev){if(ev.target&&ev.target.id==="q")renderContracts()});
 document.addEventListener("change",function(ev){if(ev.target&&ev.target.id==="imp-file"){importJson(ev.target.files[0]);ev.target.value=""}});
-$("f-kind").addEventListener("change",function(){var k=$("f-kind").value;if(k==="variable"&&$("f-group").value==="haus")$("f-group").value="variabel";else if(k!=="variable"&&$("f-group").value==="variabel")$("f-group").value="haus";updateKindUI()});
+$("f-kind").addEventListener("change",function(){var k=$("f-kind").value;if(k==="variable"&&$("f-group").value===defGroup()&&hasGroup("variabel"))setGroup("variabel");else if(k!=="variable"&&$("f-group").value==="variabel")setGroup(defGroup());updateKindUI()});
 $("f-interval").addEventListener("change",updateKindUI);
+document.addEventListener("input",function(ev){var t=ev.target;if(t&&t.classList&&t.classList.contains("gname")){gDraft[parseInt(t.getAttribute("data-i"),10)].t=t.value}});
 $("form").addEventListener("input",function(){$("f-err").hidden=true;updateIconUI()});
 $("f-iconfile").addEventListener("change",function(){var f=$("f-iconfile").files[0];if(!f)return;pickImage(f).then(function(d){formIcon={key:"",img:d};updateIconUI()},function(){showErr("Das Bild konnte nicht gelesen werden.")});$("f-iconfile").value=""});
 $("f-group").addEventListener("change",function(){if($("f-group").value==="variabel"&&$("f-kind").value==="fixed")$("f-kind").value="variable";updateKindUI()});
@@ -1774,6 +1839,10 @@ async function init(){
     rLoaded=true;
     readings=snap.docs.map(function(d){var o=Object.assign({},d.data());o.id=d.id;return o});
     renderAll();
+  },function(){});
+  db.collection("settings").onSnapshot(function(snap){
+    var d=null;snap.docs.forEach(function(x){if(x.id==="groups")d=x.data()});
+    gcfg=(d&&Array.isArray(d.list))?d.list:null;applyGroups(gcfg);renderAll();
   },function(){});
   db.collection("fileMeta").onSnapshot(function(snap){
     fLoaded=true;fmeta=snap.docs.map(function(d){var o=Object.assign({},d.data());o.id=d.id;return o});renderAll();
