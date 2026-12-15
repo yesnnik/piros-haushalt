@@ -832,7 +832,7 @@ function readForm(){
     var pt=val("f-portal");if(pt&&!/^https?:\/\//i.test(pt))pt="https://"+pt;o.portal=pt;o.contact=$("f-contact").value.trim();
   }
   if(k!=="fixed"&&$("f-since").value)o.start=$("f-since").value;
-  o.group=k==="income"?"":(k==="variable"?"variabel":$("f-group").value);
+  o.group=k==="income"?"":$("f-group").value;
   return o;
 }
 function writeErr(err){
@@ -1615,10 +1615,10 @@ document.addEventListener("click",function(ev){
 });
 document.addEventListener("input",function(ev){if(ev.target&&ev.target.id==="q")renderContracts()});
 document.addEventListener("change",function(ev){if(ev.target&&ev.target.id==="imp-file"){importJson(ev.target.files[0]);ev.target.value=""}});
-$("f-kind").addEventListener("change",function(){var k=$("f-kind").value;if(k==="variable")$("f-group").value="variabel";else if($("f-group").value==="variabel")$("f-group").value="haus";updateKindUI()});
+$("f-kind").addEventListener("change",function(){var k=$("f-kind").value;if(k==="variable"&&$("f-group").value==="haus")$("f-group").value="variabel";else if(k!=="variable"&&$("f-group").value==="variabel")$("f-group").value="haus";updateKindUI()});
 $("f-interval").addEventListener("change",updateKindUI);
 $("form").addEventListener("input",function(){$("f-err").hidden=true});
-$("f-group").addEventListener("change",function(){if($("f-group").value==="variabel")$("f-kind").value="variable";else if($("f-kind").value==="variable")$("f-kind").value="fixed";updateKindUI()});
+$("f-group").addEventListener("change",function(){if($("f-group").value==="variabel"&&$("f-kind").value==="fixed")$("f-kind").value="variable";updateKindUI()});
 
 $("f-amount").addEventListener("input",function(){$("validRow").hidden=!(editingId&&origAmount!==null&&dnum($("f-amount").value)!==origAmount)});
 $("qform").addEventListener("submit",function(ev){ev.preventDefault();saveQuick()});
