@@ -311,6 +311,10 @@ legend{font:700 .92rem var(--f-head);padding:0 6px}
 .toast .tundo{font:inherit;font-weight:700;margin-left:14px;background:none;border:0;color:var(--accent);cursor:pointer;padding:0;text-decoration:underline}
 .toast{pointer-events:auto}
 #undoBtn{white-space:nowrap}
+#contractFields{border:0;padding:0;margin:0;min-width:0}
+#cDetails{border:1px solid var(--line);border-radius:16px;padding:2px 14px 14px}
+#cDetails>summary{cursor:pointer;font-weight:700;padding:12px 0;list-style-position:inside}
+.ferr{flex:1 1 100%;margin:0 0 4px;color:var(--crit);font-weight:600;font-size:.9rem}
 </style>
 
 <dialog id="vdlg" aria-labelledby="vTitle"><div class="sh"><div class="sh-head"><div class="t"><h2 id="vTitle">Dokument</h2></div><button type="button" class="x" data-act="closev" aria-label="Schließen">×</button></div><div class="sh-body" id="vBody"></div><div class="sh-foot" id="vFoot"></div></div></dialog>
@@ -336,29 +340,31 @@ legend{font:700 .92rem var(--f-head);padding:0 6px}
 <dialog id="sheet" aria-labelledby="shTitle"><div class="sh" id="sheetBody"></div></dialog>
 
 <dialog id="dlg" aria-labelledby="dlgTitle">
- <form id="form" class="sh">
+ <form id="form" class="sh" novalidate>
   <div class="sh-head"><div class="t"><h2 id="dlgTitle">Neuer Eintrag</h2></div><button type="button" class="x" data-act="closeform" aria-label="Schließen">×</button></div>
   <div class="sh-body">
    <div class="fg">
     <label>Art
-     <select id="f-kind"><option value="fixed">Vertrag / Fixkosten</option><option value="loan">Kredit / Darlehen</option><option value="variable">Variable Ausgabe</option><option value="income">Einnahme</option></select>
+     <select id="f-kind"><option value="fixed">Fixkosten</option><option value="loan">Kredit / Darlehen</option><option value="variable">Variable Ausgabe</option><option value="income">Einnahme</option></select>
     </label>
-    <label>Bezeichnung<input id="f-name" required placeholder="z. B. Strom"></label>
+    <label>Bezeichnung<input id="f-name" placeholder="z. B. Strom"></label>
    </div>
    <label id="groupRow">Bereich
     <select id="f-group"><option value="haus">Haus, Versicherungen, Versorger</option><option value="kinder">Kinder</option><option value="auto">Auto</option><option value="variabel">Variable Ausgaben</option><option value="sonstiges">Sonstiges</option></select>
    </label>
    <div class="fg">
-    <label>Betrag in Euro<input id="f-amount" type="number" step="0.01" min="0" required inputmode="decimal"></label>
+    <label>Betrag in Euro<input id="f-amount" inputmode="decimal" autocomplete="off" placeholder="z. B. 120 oder 12,50"></label>
     <label>Zahlungsrhythmus
      <select id="f-interval"><option value="1">monatlich</option><option value="3">vierteljährlich</option><option value="6">halbjährlich</option><option value="12">jährlich</option></select>
     </label>
     <label>Kategorie<input id="f-cat" list="cats" placeholder="z. B. Energie"><datalist id="cats"></datalist></label>
    </div>
+   <label id="payRow" hidden>Fällig im Monat<select id="f-pay"><option value="0">automatisch (Vertragsbeginn, sonst Januar)</option><option value="1">Januar</option><option value="2">Februar</option><option value="3">März</option><option value="4">April</option><option value="5">Mai</option><option value="6">Juni</option><option value="7">Juli</option><option value="8">August</option><option value="9">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Dezember</option></select></label>
+   <label id="ownerRow" hidden>Inhaber (optional)<input id="f-owner" list="owners" autocomplete="off" placeholder="z. B. Jannik"><datalist id="owners"></datalist></label>
    <label id="validRow" hidden>Neuer Betrag gilt ab<input id="f-valid" type="date"><span class="hint">Leer lassen heißt heute. Liegt das Datum in der Zukunft, gilt der neue Betrag erst ab dann, bis dahin bleibt alles beim Alten.</span></label>
    <label id="sinceRow" hidden>Seit wann (optional)<input id="f-since" type="date"><span class="hint">Damit der Rückblick weiß, ab wann es diesen Eintrag gibt.</span></label>
    <fieldset id="contractFields">
-    <legend>Vertrag</legend>
+    <details id="cDetails"><summary id="cSum">Vertragsdetails (optional)</summary>
     <div class="fgc">
      <div class="fg">
       <label>Anbieter<input id="f-provider" placeholder="z. B. Stadtwerke"></label>
@@ -381,10 +387,7 @@ legend{font:700 .92rem var(--f-head);padding:0 6px}
       <label>Kündigungsfrist<input id="f-notice" type="number" min="0" step="1" inputmode="numeric" placeholder="z. B. 3"></label>
       <label>Einheit<select id="f-unit"><option value="m">Monate</option><option value="w">Wochen</option><option value="d">Tage</option></select></label>
      </div>
-     <div class="fg">
-      <label>Inhaber<input id="f-owner" list="owners" autocomplete="off" placeholder="z. B. Jannik"><datalist id="owners"></datalist></label>
-      <label class="vo">Abbuchung im Monat<select id="f-pay"><option value="0">automatisch (Vertragsbeginn)</option><option value="1">Januar</option><option value="2">Februar</option><option value="3">März</option><option value="4">April</option><option value="5">Mai</option><option value="6">Juni</option><option value="7">Juli</option><option value="8">August</option><option value="9">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Dezember</option></select></label>
-     </div>
+     
      <input id="f-loan" type="checkbox" hidden>
      <div id="loanFields" hidden>
       <div class="fg">
@@ -410,10 +413,12 @@ legend{font:700 .92rem var(--f-head);padding:0 6px}
       <label>Kontakt oder Kündigungsadresse<textarea id="f-contact" rows="3" placeholder="Anschrift, E-Mail oder Hotline"></textarea></label>
      </div>
     </div>
+   </details>
    </fieldset>
    <label>Notizen<textarea id="f-notes" placeholder="z. B. Sonderkündigungsrecht bei Preiserhöhung, Ansprechpartner, Tarifname"></textarea></label>
   </div>
   <div class="sh-foot">
+   <p id="f-err" class="ferr" role="alert" hidden></p>
    <button type="button" class="btn danger" id="f-del" data-act="del" hidden style="margin-right:auto">Löschen</button><button type="button" class="btn" id="cancel">Abbrechen</button>
    <button type="submit" class="btn primary" id="save">Speichern</button>
   </div>
@@ -765,7 +770,8 @@ function updateKindUI(){var ln=$("f-kind").value==="loan";$("f-loan").checked=ln
   $("contractFields").hidden=(fkind()!=="fixed");$("contractFields").classList.toggle("isloan",ln);$("groupRow").hidden=(fkind()==="income");$("sinceRow").hidden=(fkind()==="fixed");$("loanFields").hidden=!ln;
   $("f-interval").closest("label").hidden=ln;
   setLbl("f-amount",ln?"Monatliche Rate in Euro":"Betrag in Euro");setLbl("f-provider",ln?"Bank":"Anbieter");setLbl("f-custno",ln?"Darlehensnummer":"Kunden- oder Vertragsnummer");setLbl("f-start",ln?"Auszahlung oder Vertragsbeginn":"Vertragsbeginn");
-  $("contractFields").querySelector("legend").textContent=ln?"Kredit":"Vertrag";
+  $("cSum").textContent=ln?"Kreditdetails":"Vertragsdetails (optional)";if(ln)$("cDetails").open=true;
+  $("payRow").hidden=!(fkind()==="fixed"&&!ln&&$("f-interval").value!=="1");$("ownerRow").hidden=(fkind()!=="fixed");
   $("f-provider").placeholder=ln?"z. B. DKB":"z. B. Stadtwerke";$("f-name").placeholder=ln?"z. B. Baufinanzierung":"z. B. Strom";$("f-renew").disabled=!$("f-auto").checked}
 function openForm(id,kind,group){
   closeSheet();
@@ -774,7 +780,7 @@ function openForm(id,kind,group){
   $("dlgTitle").textContent=e?"Eintrag bearbeiten":"Neuer Eintrag";
   $("f-kind").value=e?(e.loan?"loan":e.kind):(kind||(tab==="budget"?"variable":"fixed"));
   $("f-name").value=e?e.name||"":"";
-  $("f-amount").value=e&&e.amount!=null?e.amount:"";
+  $("f-amount").value=e&&e.amount!=null?String(e.amount).replace(".",","):"";$("f-err").hidden=true;
   $("f-interval").value=String(e&&e.interval?e.interval:1);
   $("f-cat").value=e?e.cat||"":"";
   $("f-provider").value=e?e.provider||"":"";
@@ -802,6 +808,7 @@ function openForm(id,kind,group){
   $("f-lyearm").value=String(e&&e.loanYearlyMonth?e.loanYearlyMonth:12);
   $("f-lspec").value=e?specText(e.loanSpecials):"";
   $("f-since").value=e&&e.kind!=="fixed"?e.start||"":"";
+  $("cDetails").open=!!(e&&(e.loan||e.provider||e.custno||e.login||e.pwhint||e.start||e.term||e.notice||e.portal||e.contact||e.auto));
   $("f-valid").value="";origAmount=e?Number(e.amount):null;$("validRow").hidden=true;
   $("f-owner").value=e?e.owner||"":"";
   $("f-pay").value=String(e&&e.payMonth?e.payMonth:0);
@@ -814,7 +821,7 @@ function openForm(id,kind,group){
 }
 function readForm(){
   var k=fkind(),ln=$("f-kind").value==="loan";
-  var o={kind:k,name:val("f-name"),amount:parseFloat($("f-amount").value),interval:ln?1:(parseInt($("f-interval").value,10)||1),cat:val("f-cat")||(ln?"Kredit":""),notes:val("f-notes")};
+  var o={kind:k,name:val("f-name"),amount:dnum($("f-amount").value),interval:ln?1:(parseInt($("f-interval").value,10)||1),cat:val("f-cat")||(ln?"Kredit":""),notes:val("f-notes")};
   if(k==="fixed"){
     o.provider=val("f-provider");o.custno=val("f-custno");o.login=val("f-login");o.pwhint=val("f-pw");
     o.start=$("f-start").value||"";o.term=parseInt($("f-term").value,10)||0;
@@ -832,10 +839,12 @@ function writeErr(err){
   if(err&&err.code==="permission-denied")return"Kein Schreibzugriff. Melde dich ab und mit dem richtigen Konto wieder an.";
   return"Das hat nicht geklappt. Bitte versuche es noch einmal.";
 }
+function showErr(msg,id){var e=$("f-err");e.textContent=msg;e.hidden=false;if(id&&$(id))$(id).focus()}
 async function save(){
-  if(!db){toast("Speichern ist hier nicht verfügbar.");return}
-  var d=readForm();
-  if(!d.name||!(d.amount>=0)){toast("Bitte Bezeichnung und Betrag angeben.");return}
+  if(!db){showErr("Speichern ist hier nicht verfügbar.");return}
+  var d=readForm();$("f-err").hidden=true;
+  if(!d.name){showErr("Bitte gib eine Bezeichnung ein, zum Beispiel „Kfz-Steuer“.","f-name");return}
+  if(!(d.amount>=0)){showErr("Bitte gib einen Betrag ein, zum Beispiel 120 oder 12,50.","f-amount");return}
   var old=editingId?entries.filter(function(x){return x.id===editingId})[0]:null;
   var now=Date.now();
   d.updatedAt=now;d.createdAt=old&&old.createdAt?old.createdAt:now;
@@ -851,7 +860,7 @@ async function save(){
   var id=editingId||("e"+now.toString(36)+Math.random().toString(36).slice(2,6));
   $("save").disabled=true;
   try{await doWrite(old?"Änderung an „"+(old.name||"Eintrag")+"“":"Neuer Eintrag „"+d.name+"“",[{col:COL,id:id,prev:stripId(old),next:d}]);$("dlg").close();toast("Gespeichert.",true)}
-  catch(err){toast(writeErr(err))}
+  catch(err){showErr(writeErr(err))}
   $("save").disabled=false;
 }
 async function doDelete(id,col){
@@ -1607,9 +1616,11 @@ document.addEventListener("click",function(ev){
 document.addEventListener("input",function(ev){if(ev.target&&ev.target.id==="q")renderContracts()});
 document.addEventListener("change",function(ev){if(ev.target&&ev.target.id==="imp-file"){importJson(ev.target.files[0]);ev.target.value=""}});
 $("f-kind").addEventListener("change",function(){var k=$("f-kind").value;if(k==="variable")$("f-group").value="variabel";else if($("f-group").value==="variabel")$("f-group").value="haus";updateKindUI()});
+$("f-interval").addEventListener("change",updateKindUI);
+$("form").addEventListener("input",function(){$("f-err").hidden=true});
 $("f-group").addEventListener("change",function(){if($("f-group").value==="variabel")$("f-kind").value="variable";else if($("f-kind").value==="variable")$("f-kind").value="fixed";updateKindUI()});
 
-$("f-amount").addEventListener("input",function(){$("validRow").hidden=!(editingId&&origAmount!==null&&Number($("f-amount").value)!==origAmount)});
+$("f-amount").addEventListener("input",function(){$("validRow").hidden=!(editingId&&origAmount!==null&&dnum($("f-amount").value)!==origAmount)});
 $("qform").addEventListener("submit",function(ev){ev.preventDefault();saveQuick()});
 ["k-name","k-addr","k-date"].forEach(function(i){$(i).addEventListener("input",function(){
   if(i!=="k-date"){try{localStorage.setItem("piros-sender",JSON.stringify({name:$("k-name").value,addr:$("k-addr").value}))}catch(e){}}
